@@ -49,6 +49,10 @@ npm run typecheck
 
 Demo logins are `founder@`, `teammate@`, `advisor@`, `curator@` and `admin@demo.fundscout.invalid`. Set `SEED_PASSWORD=...` to choose the password; otherwise one is generated and printed. Curator and admin accounts must set up an authenticator app on first sign-in.
 
+## Shareable demo site
+
+`npx tsx scripts/export-static.ts` signs in as the synthetic demo founder and curator, crawls their pages, and writes one read-only file, `dist-static/index.html`, opening on a plain-English "How it works" guide. Forms in it do nothing. The current copy is hosted as a private claude.ai artifact (https://claude.ai/artifact/YA6o1BiENBfZ3ddzVQsFiT) that the owner can share. Running the full app online (sign-up, saving, uploads) needs a Node host with PostgreSQL; see docs/ARCHITECTURE.md.
+
 ## Environment variables
 
 | Variable | Required | How to get it |
