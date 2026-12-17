@@ -1,4 +1,10 @@
 import type { Request } from 'express';
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+
+/** Content hash of the stylesheet, so browsers fetch the new file right after each deploy. */
+const CSS_VERSION = (() => { try { return crypto.createHash('sha256').update(fs.readFileSync(path.resolve('public/styles.css'))).digest('hex').slice(0, 10); } catch { return '1'; } })();
 import { html, SafeHtml, esc, raw } from '../lib/html.js';
 import { takeFlash } from '../lib/http.js';
 import { LABELS } from '../domain/format.js';
@@ -25,7 +31,7 @@ export function page(req: Request, title: string, body: SafeHtml, opts: { wsList
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title} · FundScout</title>
-<link rel="stylesheet" href="/static/styles.css">
+<link rel="stylesheet" href="/static/styles.css?v=${CSS_VERSION}">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
