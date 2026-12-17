@@ -81,3 +81,8 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
 .related{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 @media (max-width:760px){.opp{grid-template-columns:1fr}.opp-side{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:10px;flex-direction:row;flex-wrap:wrap;align-items:center}
 .detail{grid-template-columns:1fr}.detail-side{position:static;order:-1}.bar-row{grid-template-columns:110px minmax(0,1fr) 60px}}
+/* Landing page (matches the demo home) */
+.lede{font-size:1.1rem;max-width:70ch}.hero{padding:28px 0 8px}.hero h1{font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.1;max-width:22ch;margin:.1em 0 .4em}.eyebrow{font-weight:700;color:var(--accent);margin:0}
+.trust{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));list-style:none;padding:0}.trust li{border:1px solid var(--line);border-radius:10px;padding:12px}
+.steps{list-style:none;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.steps li{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:var(--soft)}.steps h3{font-size:1.05rem;margin:0 0 6px}.steps p{margin:0}

@@ -52,12 +52,38 @@ export function createApp() {
   app.use((req, res, next) => loadUser(req, res, next).catch(next));
   app.use((req, res, next) => (req.is('multipart/form-data') ? next() : csrf(req, res, next)));
 
-  app.get('/', (req, res) => {
-    if (req.user) return res.redirect('/workspaces');
-    res.send(page(req, 'Welcome', html`<h1>Find startup funding you actually fit</h1>
-      <p>FundScout helps startup teams find grants, government schemes, accelerators, investors and loans; explains fit and eligibility with sources; and keeps a record of every application and the exact files you sent.</p>
-      <div class="row"><a class="btn" href="/signup">Create account</a><a class="btn secondary" href="/login">Sign in</a></div>
-      <div class="callout">Every fact shows its source and when it was last checked. Unknown stays unknown. FundScout never applies or contacts funders for you.</div>`).toString());
+  app.get('/', async (req, res, next) => {
+    try {
+      if (req.user) return res.redirect('/workspaces');
+      const GROUP: Record<string, string> = { grant: 'grants', government_scheme: 'grants', equity: 'equity', debt: 'debt', accelerator: 'accelerator', prize: 'prize' };
+      const counts: Record<string, number> = {};
+      for (const r of (await pool.query(`SELECT category, count(*)::int AS n FROM opportunities WHERE review_state='published' AND owner_workspace_id IS NULL AND duplicate_of IS NULL AND lead_type <> 'historical' AND NOT is_demo GROUP BY 1`)).rows) {
+        const g = GROUP[r.category]; if (g) counts[g] = (counts[g] ?? 0) + r.n;
+      }
+      const verified = (await pool.query(`SELECT count(*)::int AS n FROM catalog_imports WHERE status='verified'`)).rows[0]?.n ?? 0;
+      const chip = (label: string, n?: number) => html`<a class="chip" href="/signup">${label} <span class="n">${n ?? 0}</span></a>`;
+      res.send(page(req, 'Welcome', html`<section class="hero">
+  <p class="eyebrow">For Indian startups</p>
+  <h1>Find every kind of startup funding in one place, and see what fits you</h1>
+  <p class="lede">Grants, government schemes, angel and VC investors, venture debt, accelerators and prizes. Each result shows a fit score for your startup and, separately, whether you look eligible, with the source and the date it was last checked.</p>
+  <nav class="chips" aria-label="Funding types">
+    ${chip('Grants & schemes', counts.grants)}${chip('Equity investors', counts.equity)}${chip('Debt & loans', counts.debt)}${chip('Accelerators & incubators', counts.accelerator)}${chip('Prizes & challenges', counts.prize)}
+  </nav>
+  <p class="help"><strong>${verified}</strong> funders and programmes checked on their official websites so far. Create a free account to see fit and eligibility for your startup.</p>
+  <p><a class="btn" href="/signup">Create account</a> <a class="btn secondary" href="/login">Sign in</a></p>
+</section>
+<h2>How it works</h2>
+<ol class="steps">
+<li><h3>1. Fill in your profile once</h3><p>Sector, stage, location, founding date, revenue, and how much you want to raise and in what form. Upload a pitch deck and FundScout suggests facts from it; nothing is used until you approve it.</p></li>
+<li><h3>2. Search everything together</h3><p>Pick a funding type, or search all of them. Filter by stage, sector, deadline or eligibility, and hide anything you are not eligible for.</p></li>
+<li><h3>3. See fit and eligibility, separately</h3><p>A <strong>fit score from 1 to 5</strong> says how relevant something is. The <strong>eligibility check</strong> shows each rule and its evidence. Fit is never your chance of getting funded.</p></li>
+<li><h3>4. Know what is actually open</h3><p>Open calls, investors who say they take pitches any time, possible investor leads and past funding are labelled differently, so nothing unconfirmed looks like an open call.</p></li>
+<li><h3>5. Track what you sent</h3><p>Save leads, move investors through a pipeline, and log applications. When you submit, FundScout freezes exactly which documents you sent.</p></li>
+<li><h3>6. Your data stays yours</h3><p>Files are encrypted and visible only to your team. FundScout never contacts funders or applies for you, and never trains AI on your data. <a href="/privacy">Privacy</a></p></li>
+</ol>
+<h2>Why you can trust a result</h2>
+<ul class="trust"><li><strong>Official sources only.</strong> Every record links to the funder's own page.</li><li><strong>Dated.</strong> Each record says when it was last checked and flags when it may be out of date.</li><li><strong>No guessing.</strong> If a fact is not on the official page, it stays “not publicly confirmed”.</li><li><strong>Curated.</strong> A curator verifies sources before founders see them.</li></ul>`).toString());
+    } catch (e) { next(e); }
   });
   app.get('/healthz', async (_req, res) => { await pool.query('SELECT 1'); res.json({ ok: true }); });
   app.get('/privacy', (req, res) => res.send(page(req, 'Privacy & data', html`<h1>Privacy and data</h1>
