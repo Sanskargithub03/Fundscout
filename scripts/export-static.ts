@@ -82,19 +82,36 @@ function rewrite(p: Page, known: Set<string>) {
   return b;
 }
 
-const GUIDE = `
-<h1>How FundScout works</h1>
-<p class="lede">FundScout helps a startup find grants, investors and programmes that fit it, check whether it is eligible, and keep track of what it applied for and which documents it sent. This page is a <strong>read-only demo</strong>: the startup, its documents and most funders are made up and marked <span class="tag demo">DEMO DATA — not real</span>. Nothing you type here is saved.</p>
+function guide(counts: Record<string, number>, verifiedSources: number) {
+  const chip = (id: string, label: string, n: number | undefined) => `<a class="chip" href="#${id}">${label} <span class="n">${n ?? 0}</span></a>`;
+  return `
+<section class="hero">
+  <p class="eyebrow">For Indian startups</p>
+  <h1>Find every kind of startup funding in one place, and see what fits you</h1>
+  <p class="lede">Grants, government schemes, angel and VC investors, venture debt, accelerators and prizes. Each result shows a fit score for your startup and, separately, whether you look eligible, with the source and the date it was last checked.</p>
+  <nav class="chips" aria-label="Browse by funding type">
+    ${chip('p-opportunities-tab-all-type-grants', 'Grants &amp; schemes', counts.grants)}
+    ${chip('p-opportunities-tab-all-type-equity', 'Equity investors', counts.equity)}
+    ${chip('p-opportunities-tab-all-type-debt', 'Debt &amp; loans', counts.debt)}
+    ${chip('p-opportunities-tab-all-type-accelerator', 'Accelerators &amp; incubators', counts.accelerator)}
+    ${chip('p-opportunities-tab-all-type-prize', 'Prizes &amp; challenges', counts.prize)}
+  </nav>
+  <p class="help">Counts are records in this demo, including synthetic examples. <strong>${verifiedSources}</strong> real funders and programmes have been checked on their official websites so far.</p>
+  <p><a class="btn" href="#p-opportunities">Open the funding finder</a> <a class="btn secondary" href="#p-dashboard">See the founder dashboard</a></p>
+</section>
+<p class="muted">This is a <strong>read-only demo</strong>: the startup, its documents and some funders are made up and marked <span class="tag demo">DEMO DATA — not real</span>. Nothing you type here is saved.</p>
+<h2>How it works</h2>
 <ol class="steps">
-<li><h2>1. Fill in your startup profile once</h2><p>Sector, stage, location, founding date, revenue, how much you want to raise and in what form (grant, debt, convertible or equity). You can upload a pitch deck: FundScout suggests profile facts from it, and nothing is used until you approve each one. <a href="#p-profile">See the demo profile</a></p></li>
-<li><h2>2. FundScout collects funding opportunities</h2><p>A curator adds funders and calls from official pages only. Every record shows where it came from and when it was last checked. If a fact is not on the official page, it stays “unknown” instead of being guessed. A grant with an open deadline, an investor who takes pitches any time and an investor who might be a fit are labelled differently.</p></li>
-<li><h2>3. You see what fits, and why</h2><p>Each opportunity gets a <strong>fit score from 1 to 5</strong> (how relevant it is) and, separately, an <strong>eligibility check</strong> (Eligible, Likely eligible, Potential blocker, Not eligible, or Cannot determine). Each rule shows the evidence behind it. The fit score is about relevance, not your chance of getting funded. <a href="#p-opportunities">Find funding</a></p></li>
-<li><h2>4. Check a link or poster you found</h2><p>Paste a link from LinkedIn or a Google Form, or upload a poster. FundScout reads what it can, flags warning signs such as an application fee, and shows its fit verdict. Captures stay private to your workspace. <a href="#p-intake">Check a link or poster</a></p></li>
-<li><h2>5. Track applications and investors</h2><p>Save opportunities, move investors through a simple pipeline, and log each application. When you mark one as submitted, FundScout freezes a copy of exactly which documents and versions you sent, so months later you can answer “which deck did we send in round 1?”. <a href="#p-applications">Track applications</a> · <a href="#p-pipeline">Investor pipeline</a></p></li>
-<li><h2>6. Your documents stay yours</h2><p>Files are encrypted at rest, checked for type and macros, and only members of your workspace can open them. FundScout never contacts funders, never submits anything for you, and never uses your data to train AI. <a href="#p-documents">Documents</a> · <a href="#p-privacy">Privacy &amp; data</a></p></li>
-<li><h2>Behind the scenes: the curator</h2><p>Curators verify sources before founders see them. The <a href="#p-admin-imports">imported funding list</a> shows 207 sources from a spreadsheet: each starts as unverified, and only rows checked against an official page are marked verified, with the URL and date. <a href="#p-admin">Curator dashboard</a></p></li>
+<li><h3>1. Fill in your profile once</h3><p>Sector, stage, location, founding date, revenue, and how much you want to raise and in what form. Upload a pitch deck and FundScout suggests facts from it; nothing is used until you approve it. <a href="#p-profile">Demo profile</a></p></li>
+<li><h3>2. Search everything together</h3><p>Pick a funding type, or search all of them. Filter by stage, sector, deadline or eligibility, and hide anything you are not eligible for. <a href="#p-opportunities">Find funding</a></p></li>
+<li><h3>3. See fit and eligibility, separately</h3><p>A <strong>fit score from 1 to 5</strong> says how relevant something is. The <strong>eligibility check</strong> (Eligible, Likely eligible, Potential blocker, Not eligible, Cannot determine) shows each rule and its evidence. Fit is never your chance of getting funded.</p></li>
+<li><h3>4. Know what is actually open</h3><p>Open calls, investors who say they take pitches any time, possible investor leads and past funding are labelled differently, so nothing unconfirmed looks like an open call.</p></li>
+<li><h3>5. Track what you sent</h3><p>Save leads, move investors through a pipeline, and log applications. When you submit, FundScout freezes exactly which documents you sent. <a href="#p-applications">Track applications</a></p></li>
+<li><h3>6. Your data stays yours</h3><p>Files are encrypted and visible only to your team. FundScout never contacts funders or applies for you, and never trains AI on your data. <a href="#p-privacy">Privacy</a></p></li>
 </ol>
-<p class="muted">Real records in this demo (for example Startup India Seed Fund Scheme, BIRAC BIG and the investor leads) were checked on their official websites on 17 Dec 2026; their current status is shown as unknown unless the official page said otherwise. Always confirm on the funder's own page before applying.</p>`;
+<h2>Why you can trust a result</h2>
+<ul class="trust"><li><strong>Official sources only.</strong> Every real record links to the funder's own page and quotes it.</li><li><strong>Dated.</strong> Each record says when it was last checked and flags when it may be out of date.</li><li><strong>No guessing.</strong> If a fact is not on the official page, it stays “not publicly confirmed”.</li><li><strong>Curated.</strong> A curator verifies sources before founders see them. <a href="#p-admin-imports">See the source list</a></li></ul>`;
+}
 
 const NOT_IN_DEMO = `<h1>Not in this demo</h1><p>This page needs a signed-in account (for example downloads, data export, account settings or a page outside the demo's sample). In the full app it works normally. <a href="#p-guide">Back to how it works</a></p>`;
 
@@ -103,7 +120,8 @@ async function main() {
   const base = `/w/${ws}`;
   const founder = await signIn('founder@demo.fundscout.invalid');
   const okFounder = (u: string) => u.startsWith(base) && !/\/download|\/export|\/history\?/.test(u);
-  await crawl(founder, [base, `${base}/opportunities`, `${base}/intake`, `${base}/applications`, `${base}/pipeline`, `${base}/documents`, `${base}/profile`, `${base}/notifications`, `${base}/settings`], okFounder, 'founder', 140);
+  const types = ['grants', 'equity', 'debt', 'accelerator', 'prize'].map((t) => `${base}/opportunities?tab=all&type=${t}`);
+  await crawl(founder, [base, `${base}/opportunities`, ...types, `${base}/intake`, `${base}/applications`, `${base}/pipeline`, `${base}/documents`, `${base}/profile`, `${base}/notifications`, `${base}/settings`], okFounder, 'founder', 320);
   await crawl(founder, ['/privacy'], () => false, 'public', 1);
 
   const curator = await signIn('curator@demo.fundscout.invalid');
@@ -112,13 +130,19 @@ async function main() {
   await crawl(curator, ['/admin', '/admin/imports', '/admin/review', '/admin/sources', '/admin/organizations', '/admin/opportunities'], okCurator, 'curator', 160);
   await crawl(curator, checked.rows.map((r) => `/admin/imports/${r.id}`), () => false, 'curator', 260);
 
-  pages.set('p-guide', { id: 'p-guide', title: 'How it works', body: GUIDE, group: 'public' });
+  const counts: Record<string, number> = {};
+  for (const r of (await pool.query(`SELECT category, count(*)::int AS n FROM opportunities WHERE review_state='published' AND owner_workspace_id IS NULL AND duplicate_of IS NULL AND lead_type <> 'historical' GROUP BY 1`)).rows) {
+    const g = ({ grant: 'grants', government_scheme: 'grants', equity: 'equity', debt: 'debt', accelerator: 'accelerator', prize: 'prize' } as Record<string, string>)[r.category];
+    if (g) counts[g] = (counts[g] ?? 0) + r.n;
+  }
+  const verifiedSources = (await one<any>(`SELECT count(*)::int AS n FROM catalog_imports WHERE status='verified'`)).n as number;
+  pages.set('p-guide', { id: 'p-guide', title: 'How it works', body: guide(counts, verifiedSources), group: 'public' });
   pages.set('p-not-in-demo', { id: 'p-not-in-demo', title: 'Not in this demo', body: NOT_IN_DEMO, group: 'public' });
   const known = new Set(pages.keys());
 
   const css = fs.readFileSync('public/styles.css', 'utf8');
   const sections = [...pages.values()].map((p) => `<section class="pg" id="${p.id}" aria-label="${p.title.replace(/"/g, '&quot;')}">${rewrite(p, known)}</section>`).join('\n');
-  const nav = [['p-guide', 'How it works'], ['p-dashboard', 'Dashboard'], ['p-opportunities', 'Find funding'], ['p-intake', 'Check a link or poster'], ['p-applications', 'Track applications'], ['p-pipeline', 'Investor pipeline'], ['p-documents', 'Documents'], ['p-profile', 'Startup profile'], ['p-admin', 'Curator view']]
+  const nav = [['p-guide', 'Home'], ['p-dashboard', 'Dashboard'], ['p-opportunities', 'Find funding'], ['p-intake', 'Check a link or poster'], ['p-applications', 'Track applications'], ['p-pipeline', 'Investor pipeline'], ['p-documents', 'Documents'], ['p-profile', 'Startup profile'], ['p-admin', 'Curator view']]
     .map(([h, t]) => `<a href="#${h}">${t}</a>`).join('');
   const out = `<!DOCTYPE html>
 <html lang="en">
@@ -130,8 +154,8 @@ async function main() {
 <style>${css}
 .pg{display:none}.pg:target{display:block}body:not(:has(.pg:target)) #p-guide{display:block}
 .demobar{background:var(--demobg);color:var(--demo);padding:8px 20px;font-weight:600;font-size:.95rem}
-.lede{font-size:1.1rem;max-width:70ch}.steps{list-style:none;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
-.steps li{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:var(--soft)}.steps h2{font-size:1.1rem;margin:0 0 6px}.steps p{margin:0}
+.lede{font-size:1.1rem;max-width:70ch}.hero{padding:28px 0 8px}.hero h1{font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.1;max-width:22ch;margin:.1em 0 .4em}.eyebrow{font-weight:700;color:var(--accent);margin:0}\n.trust{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));list-style:none;padding:0}.trust li{border:1px solid var(--line);border-radius:10px;padding:12px}\n.steps{list-style:none;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.steps li{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:var(--soft)}.steps h3{font-size:1.05rem;margin:0 0 6px}.steps p{margin:0}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1b1f24;color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:20}
 </style>
 </head>

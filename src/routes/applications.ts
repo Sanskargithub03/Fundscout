@@ -160,7 +160,7 @@ appRouter.get('/w/:ws/pipeline', ...W('viewer'), ah(async (req, res) => {
         <div class="meta">${leadBadge(r.lead_type)} ${r.org_name ?? ''} · ${freshLine(r.last_checked_at, r.fresh_days)}</div>
         ${can(ws, 'fundraiser') ? html`<form method="post" action="/w/${ws.id}/pipeline/${r.opportunity_id}" class="row">${csrfField(req)}
           ${select('Stage', 'stage', r.pipeline_stage ?? 'to_research', stages as [string, string][])}${field('Notes', 'notes', r.notes)}<button>Update</button></form>` : html`<p>${r.notes ?? ''}</p>`}</div>`)}`;
-    }) : empty('Nothing in your pipeline', html`Save leads from the <a href="/w/${ws.id}/opportunities?tab=investors">Rolling &amp; investor leads</a> tab.`)}`).toString());
+    }) : empty('Nothing in your pipeline', html`Save leads from the <a href="/w/${ws.id}/opportunities?tab=investors">Investors &amp; rolling</a> tab.`)}`).toString());
 }));
 
 appRouter.post('/w/:ws/pipeline/:oid', ...W('fundraiser'), ah(async (req, res) => {

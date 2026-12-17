@@ -62,6 +62,10 @@ export function leadBadge(t: string) {
 export function demoBadge(isDemo: boolean) {
   return isDemo ? html`<span class="tag demo" title="Synthetic example data for testing. Not a real organisation or programme.">DEMO DATA — not real</span>` : '';
 }
+/** Large fit score (1-5) for cards and the detail sidebar. Fit is relevance, not the chance of being funded. */
+export function fitScore(fit: number) {
+  return html`<div class="fitscore f${fit}" role="img" aria-label="Fit ${fit} out of 5"><span class="fs-n">${fit}</span><span class="fs-of">/5 fit</span></div>`;
+}
 export function fitBadge(fit: number) {
   return html`<span class="fit" aria-label="Fit ${fit} out of 5"><span aria-hidden="true">${'●'.repeat(fit)}${'○'.repeat(5 - fit)}</span> Fit ${fit}/5</span>`;
 }
