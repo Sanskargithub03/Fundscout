@@ -11,6 +11,7 @@ import bcrypt from 'bcryptjs';
 import { pool, one, q } from '../src/db.js';
 import { migrate } from '../src/migrate.js';
 import { applyCriteriaBatch } from './criteria-batch-1.js';
+import { applySchemesBatch } from './catalog-batch-schemes.js';
 
 const STEPS: string[][] = [
   ['scripts/seed-catalog.ts'],
@@ -31,6 +32,9 @@ async function main() {
       if (r.status !== 0) { console.error(`bootstrap: step failed (${s[0]}); the app will start without it`); break; }
     }
   } else console.log(`bootstrap: catalog already loaded (${loaded.n} source rows)`);
+  // Researched government schemes: added or refreshed on every start.
+  try { const r = await applySchemesBatch(); console.log(`bootstrap: government schemes ${r.added} added, ${r.updated} refreshed`); }
+  catch (e: any) { console.error(`bootstrap: government schemes not loaded (${e.message})`); }
   // Researched eligibility rules: replaced on every start so updates ship with a deploy.
   try { const r = await applyCriteriaBatch(); console.log(`bootstrap: eligibility rules ${r.rules} on ${r.records} records${r.missing.length ? `, not found: ${r.missing.join(', ')}` : ''}`); }
   catch (e: any) { console.error(`bootstrap: eligibility rules not loaded (${e.message})`); }
