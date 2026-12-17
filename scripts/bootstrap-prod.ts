@@ -26,14 +26,15 @@ async function main() {
     console.log('bootstrap: empty catalog, loading the researched catalog');
     for (const s of STEPS) {
       const r = spawnSync(process.execPath, ['--import', 'tsx', ...s], { stdio: 'inherit', env: process.env });
-      if (r.status !== 0) throw new Error(`bootstrap step failed: ${s[0]}`);
+      // Keep going so the site still starts; the log says what to re-run.
+      if (r.status !== 0) { console.error(`bootstrap: step failed (${s[0]}); the app will start without it`); break; }
     }
   } else console.log(`bootstrap: catalog already loaded (${loaded.n} source rows)`);
 
   const email = (process.env.ADMIN_EMAIL ?? '').trim().toLowerCase();
   const pw = process.env.ADMIN_PASSWORD ?? '';
-  if (email && pw) {
-    if (pw.length < 12) throw new Error('ADMIN_PASSWORD must be at least 12 characters.');
+  if (email && pw && pw.length < 12) console.error('bootstrap: ADMIN_PASSWORD is shorter than 12 characters, admin account NOT created. Set a longer one in the service Environment settings and redeploy.');
+  else if (email && pw) {
     const ex = await one(`SELECT 1 FROM users WHERE email=$1`, [email]);
     if (!ex) {
       await q(`INSERT INTO users (email, display_name, password_hash, platform_role) VALUES ($1,$2,$3,'platform_admin')`,
