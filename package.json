@@ -9,7 +9,8 @@
     "migrate": "tsx src/migrate.ts",
     "seed": "tsx scripts/seed.ts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "seed:catalog": "tsx scripts/seed-catalog.ts"
   },
   "keywords": [],
   "author": "",

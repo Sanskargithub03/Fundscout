@@ -197,7 +197,7 @@ function companyAgeYears(incorporation: string | null, now: Date): number | null
 }
 
 function describeRequirement(c: Criterion): string {
-  const num = c.value_num != null ? (c.currency ? money(c.value_num, c.currency) : String(c.value_num)) : c.value_text ?? '';
+  const num = c.value_num != null ? (c.currency ? money(c.value_num, c.currency) : `${c.value_num}${c.key === 'company_age_years' ? ' years' : ''}`) : c.value_text ?? '';
   switch (c.operator) {
     case 'gte': return `at least ${num}`;
     case 'lte': return `at most ${num}`;

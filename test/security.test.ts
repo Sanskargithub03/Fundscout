@@ -202,3 +202,14 @@ describe('support access', () => {
     expect((await agent.get(`/w/${wsA}/profile`)).status).toBe(404);
   });
 });
+
+describe('MFA re-enrolment', () => {
+  it('cannot replace an existing second factor without passing it first', async () => {
+    await q(`UPDATE users SET mfa_enabled=true, mfa_secret_enc='x' WHERE email='admin@test.invalid'`);
+    const { agent, csrf } = await login('admin@test.invalid');
+    const g = await agent.get('/mfa/setup');
+    expect(g.headers.location).toBe('/mfa/verify');
+    const p = await agent.post('/mfa/setup').type('form').send({ _csrf: csrf, token: '123456' });
+    expect(p.headers.location).toBe('/mfa/verify');
+  });
+});

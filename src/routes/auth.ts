@@ -83,7 +83,11 @@ authRouter.post('/logout', (req, res) => {
   req.session.destroy(() => res.redirect('/login'));
 });
 
+// Re-enrolling requires an already-verified session, so a stolen password alone cannot replace the second factor.
+const mfaSetupAllowed = (req: any) => !req.user.mfa_enabled || (req.session as any).mfaPassed;
+
 authRouter.get('/mfa/setup', requireLogin, ah(async (req, res) => {
+  if (!mfaSetupAllowed(req)) return res.redirect('/mfa/verify');
   const s = req.session as any;
   if (!s.pendingMfa) s.pendingMfa = generateSecret();
   const uri = generateURI({ issuer: 'FundScout', label: req.user!.email, secret: s.pendingMfa });
@@ -97,6 +101,7 @@ authRouter.get('/mfa/setup', requireLogin, ah(async (req, res) => {
 }));
 
 authRouter.post('/mfa/setup', requireLogin, ah(async (req, res) => {
+  if (!mfaSetupAllowed(req)) return res.redirect('/mfa/verify');
   const s = req.session as any;
   const token = str(req.body.token, 10) ?? '';
   if (!s.pendingMfa || !(await verify({ secret: s.pendingMfa, token })).valid) { flash(req, 'error', 'That code did not match. Try again.'); return res.redirect('/mfa/setup'); }
