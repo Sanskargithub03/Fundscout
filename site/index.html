@@ -88,6 +88,167 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
 .related{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 @media (max-width:760px){.opp{grid-template-columns:1fr}.opp-side{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:10px;flex-direction:row;flex-wrap:wrap;align-items:center}
 .detail{grid-template-columns:1fr}.detail-side{position:static;order:-1}.bar-row{grid-template-columns:110px minmax(0,1fr) 60px}}
+/* Landing page (matches the demo home) */
+.lede{font-size:1.1rem;max-width:70ch}.hero{padding:28px 0 8px}.hero h1{font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.1;max-width:22ch;margin:.1em 0 .4em}.eyebrow{font-weight:700;color:var(--accent);margin:0}
+.trust{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));list-style:none;padding:0}.trust li{border:1px solid var(--line);border-radius:10px;padding:12px}
+.steps{list-style:none;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.steps li{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:var(--soft)}.steps h3{font-size:1.05rem;margin:0 0 6px}.steps p{margin:0}
+/* Guided setup */
+.setup{max-width:760px;margin:0 auto}
+.stepper{display:flex;gap:6px;list-style:none;padding:0;margin:8px 0 14px;counter-reset:s}
+.stepper li{flex:1}.stepper a{display:flex;align-items:center;gap:8px;padding:8px 6px;color:var(--muted);text-decoration:none;font-weight:600;font-size:.92rem;border-bottom:3px solid var(--line)}
+.stepper .dot{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);font-size:.85rem;flex:none;background:#fff}
+.stepper li.now a{color:var(--fg);border-color:var(--accent)}.stepper li.now .dot{border-color:var(--accent);color:var(--accent)}
+.stepper li.done a{color:var(--fg);border-color:var(--ok)}.stepper li.done .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.meter{height:8px;background:var(--soft);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:6px 0}.meter span{display:block;height:100%;background:var(--ok)}
+.small{font-size:.88rem}
+.choices{display:flex;flex-wrap:wrap;gap:8px}.choices.small .choice span{padding:6px 12px;font-weight:500}
+.choice{position:relative;cursor:pointer}.choice input{position:absolute;opacity:0;width:1px;height:1px}
+.choice span{display:flex;flex-direction:column;padding:9px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-weight:600;min-height:40px;justify-content:center}
+.choice small{font-weight:400;color:var(--muted);font-size:.82rem}
+.choice:hover span{border-color:var(--accent)}
+.choice input:checked+span{border-color:var(--accent);background:#e8f1fb;box-shadow:inset 0 0 0 1px var(--accent)}
+.choice input:focus-visible+span{outline:3px solid #f59e0b;outline-offset:2px}
+.choice.wide{display:inline-block;margin-bottom:8px}
+.states summary{cursor:pointer;font-weight:600;color:var(--accent);margin:4px 0 8px}
+.amount{display:flex;gap:8px;max-width:360px}.amount input{flex:1;min-width:0}.amount select{width:auto}
+.setup-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line);flex-wrap:wrap}
+.skip{color:var(--muted)}
+.setup-prompt{display:flex;gap:16px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-left:4px solid var(--ok);background:var(--soft);border-radius:10px;padding:12px 16px;margin:12px 0;flex-wrap:wrap}
+.setup-prompt>div{flex:1;min-width:240px}.setup-prompt .meter{max-width:320px}
+fieldset.field{border:0;padding:0;margin:0 0 16px}fieldset.field legend{font-weight:600;margin-bottom:4px}
+@media (max-width:760px){.stepper a{flex-direction:column;font-size:.75rem;text-align:center}}
+
+/* =====================================================================
+   Theme v2 "Ink & Marigold" (Dec 2026): warm paper, deep teal, marigold.
+   Overrides the base styles above. Colours meet WCAG AA for text.
+   ===================================================================== */
+:root{
+  --fg:#13233a;--muted:#566173;--bg:#f7f6f2;--soft:#f1efe8;--line:#e2ded3;--line-strong:#8f8a7e;
+  --accent:#0e6e5c;--accent-h:#0a5a4b;--accent-tint:#e3f2ee;--accent-2:#f2a93b;--accent-2-tint:#fdf1dc;
+  --ok:#11734b;--okbg:#e3f4ea;--warn:#8a5a00;--warnbg:#fdf1dc;--bad:#b42318;--badbg:#fde9e7;--demo:#5b2fa0;--demobg:#efe8fb;
+  --radius:16px;--shadow-1:0 1px 2px rgba(19,35,58,.05),0 4px 14px -6px rgba(19,35,58,.10);--shadow-2:0 2px 4px rgba(19,35,58,.06),0 14px 32px -12px rgba(19,35,58,.22);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+body{background:var(--bg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{letter-spacing:-.015em;color:var(--fg)}h1{font-weight:780;font-size:1.85rem}h2{font-weight:720}
+a{color:var(--accent);text-underline-offset:2px}a:hover{color:var(--accent-h)}
+::selection{background:var(--accent-2-tint)}
+
+/* Header + nav */
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.86);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line);padding:10px 24px}
+.brand a{display:inline-flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:1.2rem}
+.brand .logo{transition:transform .4s var(--ease)}.brand a:hover .logo{transform:rotate(-8deg) scale(1.06)}
+.wsname{padding:4px 12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-size:.92rem}
+.userbox a{text-decoration:none;font-weight:600}.userbox a:hover{text-decoration:underline}
+.mainnav{background:var(--bg);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 20px;gap:6px}
+.mainnav::-webkit-scrollbar{display:none}
+.mainnav a{white-space:nowrap;padding:7px 14px;border-radius:999px;color:var(--muted);font-weight:600;transition:background .2s,color .2s}
+.mainnav a:hover{background:#fff;color:var(--fg)}
+.mainnav a.on{background:var(--fg);color:#fff}
+
+main{max-width:1120px;padding:28px 24px}
+.foot{border-top:1px solid var(--line)}
+
+/* Surfaces */
+.card,.opp,.detail-side,.searchbar,.setup-prompt,.empty,.steps li,.trust li{border-radius:var(--radius)}
+.card{border:1px solid var(--line);box-shadow:var(--shadow-1);padding:18px 20px;transition:box-shadow .25s var(--ease),transform .25s var(--ease)}
+main>.card:hover,.results .opp:hover,.steps li:hover{box-shadow:var(--shadow-2);transform:translateY(-2px)}
+.opp{box-shadow:var(--shadow-1);border:1px solid var(--line);border-left:5px solid var(--cc,var(--c-other));padding:16px 18px;transition:box-shadow .25s var(--ease),transform .25s var(--ease)}
+.opp-side{border-left:1px dashed var(--line)}
+.detail-side{background:#fff;box-shadow:var(--shadow-1);top:84px}
+.searchbar{background:#fff;box-shadow:var(--shadow-1)}
+.empty{background:#fff}
+.callout{border-left:4px solid var(--accent);background:var(--accent-tint);border-radius:10px}
+.callout.warn{border-color:var(--accent-2);background:var(--accent-2-tint)}
+.flash{border-radius:12px;border:1px solid transparent;animation:rise .4s var(--ease) both}
+.flash.success{background:var(--okbg);border-color:#bfe3cd}.flash.error{background:var(--badbg);border-color:#f5c2bc}
+details{border-color:var(--line);border-radius:12px;background:#fff}
+
+/* Controls */
+button,.btn{background:var(--accent);border-radius:10px;padding:10px 18px;font-weight:650;box-shadow:0 1px 0 rgba(0,0,0,.04),inset 0 -1px 0 rgba(0,0,0,.12);transition:background .2s,transform .12s,box-shadow .2s}
+button:hover,.btn:hover{background:var(--accent-h);color:#fff}
+button:active,.btn:active{transform:scale(.98)}
+button.secondary,.btn.secondary{background:#fff;color:var(--accent);border:1.5px solid var(--accent);box-shadow:none}
+button.secondary:hover,.btn.secondary:hover{background:var(--accent-tint);color:var(--accent-h)}
+button.wide{width:100%;padding:12px 18px;font-size:1.02rem}
+.linklike,.linklike:hover{background:none;box-shadow:none;color:var(--accent)}
+input[type=text],input[type=email],input[type=password],input[type=url],input[type=number],input[type=date],input[type=datetime-local],input[type=file],select,textarea{border:1.5px solid var(--line-strong);border-radius:10px;padding:10px 12px;background:#fff;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(14,110,92,.15);outline:none}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent-2);outline-offset:2px}
+
+/* Chips, tags, tabs */
+.chip{border:1.5px solid var(--line);transition:transform .15s var(--ease),border-color .2s,background .2s,box-shadow .2s}
+.chip:hover{border-color:var(--accent);transform:translateY(-1px);box-shadow:var(--shadow-1)}
+.chip.on{background:var(--fg);border-color:var(--fg)}
+.tag{border:0;background:var(--soft);color:var(--muted);padding:3px 10px}
+.tag.demo{border:0}
+.typechip{border-radius:999px;padding:3px 10px;letter-spacing:.01em}
+.tabs a{transition:color .2s,border-color .2s}.tabs a:hover{color:var(--fg)}
+.tabs a.on{border-color:var(--accent-2)}
+
+/* Fit score as a soft badge */
+.fitscore{padding:6px 12px;border-radius:12px;background:var(--soft)}
+.fitscore.f5,.fitscore.f4{background:var(--okbg)}.fitscore.f3{background:var(--accent-2-tint)}
+.bf{background:linear-gradient(90deg,var(--accent),#1fa386);border-radius:6px;transform-origin:left;animation:grow .8s var(--ease) both}
+.meter span{background:linear-gradient(90deg,var(--accent),#1fa386);transform-origin:left;animation:grow .9s var(--ease) both}
+
+/* Landing hero */
+.out .hero{position:relative;isolation:isolate;padding:44px 36px 36px;margin:-6px 0 20px;border-radius:28px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-1);overflow:hidden}
+.out .hero::before,.out .hero::after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(40px);opacity:.55}
+.out .hero::before{width:420px;height:420px;right:-120px;top:-160px;background:radial-gradient(circle,#9fe0cf,transparent 70%);animation:drift 16s ease-in-out infinite alternate}
+.out .hero::after{width:360px;height:360px;right:120px;bottom:-200px;background:radial-gradient(circle,#ffd89a,transparent 70%);animation:drift 20s ease-in-out infinite alternate-reverse}
+.hero h1{font-size:clamp(2rem,4.6vw,3.1rem);letter-spacing:-.03em}
+.hero h1::after{content:"";display:block;width:72px;height:6px;border-radius:6px;margin-top:14px;background:linear-gradient(90deg,var(--accent-2),#f6c66f)}
+.eyebrow{display:inline-block;color:var(--accent);background:var(--accent-tint);padding:4px 12px;border-radius:999px;font-size:.85rem;letter-spacing:.02em}
+.steps li{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-1);padding:18px;transition:box-shadow .25s var(--ease),transform .25s var(--ease)}
+.steps h3{display:flex;align-items:center;gap:8px}
+.trust li{background:#fff;border:1px solid var(--line)}
+.trust li strong{color:var(--accent)}
+
+/* Sign-up / sign-in */
+.auth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start;max-width:980px;margin:10px auto}
+.auth-main .card{padding:22px}
+.auth-aside{position:relative;overflow:hidden;border-radius:24px;padding:30px;color:#eaf6f2;background:radial-gradient(120% 90% at 100% 0%,#1fa386 0%,transparent 55%),radial-gradient(90% 80% at 0% 100%,#f2a93b55 0%,transparent 60%),#0d3b33;box-shadow:var(--shadow-2)}
+.auth-aside h2{color:#fff;margin:.4em 0 .6em;font-size:1.5rem}
+.auth-aside .eyebrow{background:#ffffff22;color:#fff}
+.ticks{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.ticks li{position:relative;padding-left:30px}
+.ticks li::before{content:"✓";position:absolute;left:0;top:1px;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:var(--accent-2);color:#13233a;font-weight:800;font-size:.8rem}
+
+/* Setup */
+.choice span{border-radius:12px;transition:border-color .2s,background .2s,transform .12s,box-shadow .2s}
+.choice:hover span{transform:translateY(-1px);box-shadow:var(--shadow-1)}
+.choice input:checked+span{border-color:var(--accent);background:var(--accent-tint);box-shadow:inset 0 0 0 1px var(--accent)}
+.stepper li.now a{border-color:var(--accent)}.stepper li.now .dot{border-color:var(--accent);color:var(--accent)}
+.setup-prompt{background:#fff;border:1px solid var(--line);border-left:5px solid var(--accent-2);box-shadow:var(--shadow-1)}
+
+/* Motion: gentle entrance, staggered lists */
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(-40px,30px) scale(1.08)}}
+main>*{animation:rise .5s var(--ease) both}
+main>*:nth-child(2){animation-delay:.04s}main>*:nth-child(3){animation-delay:.08s}main>*:nth-child(4){animation-delay:.12s}main>*:nth-child(5){animation-delay:.16s}main>*:nth-child(n+6){animation-delay:.2s}
+.results>.opp,.steps>li,.trust>li,.chips>.chip,.choices>.choice{animation:rise .45s var(--ease) both}
+.results>.opp:nth-child(2),.steps>li:nth-child(2),.chips>.chip:nth-child(2){animation-delay:.05s}
+.results>.opp:nth-child(3),.steps>li:nth-child(3),.chips>.chip:nth-child(3){animation-delay:.1s}
+.results>.opp:nth-child(4),.steps>li:nth-child(4),.chips>.chip:nth-child(4){animation-delay:.15s}
+.results>.opp:nth-child(5),.steps>li:nth-child(5),.chips>.chip:nth-child(5){animation-delay:.2s}
+.results>.opp:nth-child(n+6),.steps>li:nth-child(n+6),.chips>.chip:nth-child(n+6){animation-delay:.25s}
+
+@media (max-width:760px){
+  main{padding:18px 14px}.top{padding:8px 14px}.mainnav{padding:8px 12px}
+  .auth{grid-template-columns:1fr}.auth-aside{order:-1;padding:22px}
+  .out .hero{padding:28px 20px;border-radius:20px}
+  .opp{grid-template-columns:1fr}.opp-side{border-left:0;border-top:1px dashed var(--line);padding:12px 0 0;flex-direction:row;flex-wrap:wrap;align-items:center}
+  .detail{grid-template-columns:1fr}.detail-side{position:static}
+  .wsname{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+.userbox .linklike{text-decoration:none;font-weight:600}.userbox .linklike:hover{text-decoration:underline}
+.card h3 a{text-decoration:none}.card h3 a:hover{text-decoration:underline}
 
 .pg{display:none}.pg:target{display:block}body:not(:has(.pg:target)) #p-guide{display:block}
 .demobar{background:var(--demobg);color:var(--demo);padding:8px 20px;font-weight:600;font-size:.95rem}
@@ -167,6 +328,7 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
         <div class="field"><a href="#p-opportunities-tab-all">Clear all filters</a></div>
       </div></details>
     </form>
+    
     <p class="summary" role="status"><strong>53</strong> results · 1 look eligible · 2 closing within 30 days · <span class="tag demo">8 synthetic demo</span></p>
     <div class="results"><article class="opp cat-accelerator">
         <div class="opp-main">
@@ -1272,6 +1434,7 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
         <div class="field"><a href="#p-opportunities-tab-all-type-grants">Clear all filters</a></div>
       </div></details>
     </form>
+    
     <p class="summary" role="status"><strong>4</strong> results · 1 look eligible · 2 closing within 30 days · <span class="tag demo">2 synthetic demo</span></p>
     <div class="results"><article class="opp cat-grant">
         <div class="opp-main">
@@ -1397,6 +1560,7 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
         <div class="field"><a href="#p-opportunities-tab-all-type-equity">Clear all filters</a></div>
       </div></details>
     </form>
+    
     <p class="summary" role="status"><strong>33</strong> results · 0 look eligible · <span class="tag demo">2 synthetic demo</span></p>
     <div class="results"><article class="opp cat-equity">
         <div class="opp-main">
@@ -2102,6 +2266,7 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
         <div class="field"><a href="#p-opportunities-tab-all-type-debt">Clear all filters</a></div>
       </div></details>
     </form>
+    
     <p class="summary" role="status"><strong>2</strong> results · 0 look eligible · <span class="tag demo">1 synthetic demo</span></p>
     <div class="results"><article class="opp cat-debt">
         <div class="opp-main">
@@ -2187,6 +2352,7 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
         <div class="field"><a href="#p-opportunities-tab-all-type-accelerator">Clear all filters</a></div>
       </div></details>
     </form>
+    
     <p class="summary" role="status"><strong>12</strong> results · 0 look eligible · <span class="tag demo">1 synthetic demo</span></p>
     <div class="results"><article class="opp cat-accelerator">
         <div class="opp-main">
@@ -2472,6 +2638,7 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
         <div class="field"><a href="#p-opportunities-tab-all-type-prize">Clear all filters</a></div>
       </div></details>
     </form>
+    
     <p class="summary" role="status"><strong>2</strong> results · 0 look eligible · <span class="tag demo">2 synthetic demo</span></p>
     <div class="results"><article class="opp cat-prize">
         <div class="opp-main">
@@ -2569,13 +2736,14 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
   
   
     <h1>Startup profile</h1>
+    <p><a class="btn secondary" href="#p-setup-step-1">Use the guided setup instead</a></p>
     <p>This profile is private to your workspace. It is used to rank opportunities and check eligibility rules. Leave anything you are unsure about as “Unknown”.</p>
     <section class="card"><h2>Master pitch deck</h2>
       <p>Upload your master deck to pre-fill this profile. You will review every suggested value before anything is saved.</p>
       
       <form method="post" data-demo action="/w/ef31155b-4f65-42b8-ad93-035a5bd86491/profile/deck" enctype="multipart/form-data">
         
-        <div class="field"><label for="p-profile--deck">Pitch deck (PDF or PPTX)</label><input id="p-profile--deck" type="file" name="file" accept=".pdf,.pptx" required></div>
+        <div class="field" id="p-profile--f-deck"><label for="p-profile--deck">Pitch deck (PDF or PPTX)</label><input id="p-profile--deck" type="file" name="file" accept=".pdf,.pptx" required></div>
         <label><input type="checkbox" name="consent" value="1" required> I agree to FundScout reading this deck to suggest profile details. Processing happens on FundScout’s own server; nothing is sent to an external AI service. The deck stays private to this workspace and is never used to train AI models.</label>
         <p><button>Upload and suggest details</button></p></form>
     </section>
@@ -3141,6 +3309,7 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
         <div class="field"><a href="#p-opportunities-tab-all">Clear all filters</a></div>
       </div></details>
     </form>
+    
     <p class="summary" role="status"><strong>53</strong> results · 1 look eligible · 2 closing within 30 days · <span class="tag demo">8 synthetic demo</span></p>
     <div class="results"><article class="opp cat-accelerator">
         <div class="opp-main">
@@ -4246,6 +4415,7 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
         <div class="field"><a href="#p-opportunities-tab-current">Clear all filters</a></div>
       </div></details>
     </form>
+    
     <p class="summary" role="status"><strong>7</strong> results · 1 look eligible · 2 closing within 30 days · <span class="tag demo">5 synthetic demo</span></p>
     <div class="results"><article class="opp cat-grant">
         <div class="opp-main">
@@ -4431,6 +4601,7 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
         <div class="field"><a href="#p-opportunities-tab-investors">Clear all filters</a></div>
       </div></details>
     </form>
+    
     <p class="summary" role="status"><strong>46</strong> results · 0 look eligible · <span class="tag demo">3 synthetic demo</span></p>
     <div class="results"><article class="opp cat-accelerator">
         <div class="opp-main">
@@ -5396,6 +5567,7 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
         <div class="field"><a href="#p-opportunities-tab-historical">Clear all filters</a></div>
       </div></details>
     </form>
+    
     <p class="summary" role="status"><strong>1</strong> result · <span class="tag demo">1 synthetic demo</span></p>
     <div class="results"><article class="opp cat-equity">
         <div class="opp-main">
@@ -8838,6 +9010,7 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
         <div class="field"><a href="#p-opportunities-tab-current-type-grants">Clear all filters</a></div>
       </div></details>
     </form>
+    
     <p class="summary" role="status"><strong>4</strong> results · 1 look eligible · 2 closing within 30 days · <span class="tag demo">2 synthetic demo</span></p>
     <div class="results"><article class="opp cat-grant">
         <div class="opp-main">
@@ -8963,6 +9136,7 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
         <div class="field"><a href="#p-opportunities-tab-investors-type-grants">Clear all filters</a></div>
       </div></details>
     </form>
+    
     <p class="summary" role="status"><strong>0</strong> results · 0 look eligible</p>
     <div class="empty"><h3>No matches for these filters</h3><p>Try another funding type or <a href="#p-opportunities-tab-all">clear all filters</a>. You can also <a href="#p-intake">add an opportunity from a link or poster</a>.</p></div>
   
@@ -9008,6 +9182,7 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
         <div class="field"><a href="#p-opportunities-tab-historical-type-grants">Clear all filters</a></div>
       </div></details>
     </form>
+    
     <p class="summary" role="status"><strong>0</strong> results</p>
     <div class="empty"><h3>No matches for these filters</h3><p>Try another funding type or <a href="#p-opportunities-tab-all">clear all filters</a>. You can also <a href="#p-intake">add an opportunity from a link or poster</a>.</p></div>
   
@@ -9053,6 +9228,7 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
         <div class="field"><a href="#p-opportunities-tab-current-type-equity">Clear all filters</a></div>
       </div></details>
     </form>
+    
     <p class="summary" role="status"><strong>0</strong> results · 0 look eligible</p>
     <div class="empty"><h3>No matches for these filters</h3><p>Try another funding type or <a href="#p-opportunities-tab-all">clear all filters</a>. You can also <a href="#p-intake">add an opportunity from a link or poster</a>.</p></div>
   
@@ -9098,6 +9274,7 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
         <div class="field"><a href="#p-opportunities-tab-investors-type-equity">Clear all filters</a></div>
       </div></details>
     </form>
+    
     <p class="summary" role="status"><strong>33</strong> results · 0 look eligible · <span class="tag demo">2 synthetic demo</span></p>
     <div class="results"><article class="opp cat-equity">
         <div class="opp-main">
@@ -9803,6 +9980,7 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
         <div class="field"><a href="#p-opportunities-tab-historical-type-equity">Clear all filters</a></div>
       </div></details>
     </form>
+    
     <p class="summary" role="status"><strong>1</strong> result · <span class="tag demo">1 synthetic demo</span></p>
     <div class="results"><article class="opp cat-equity">
         <div class="opp-main">
@@ -9863,6 +10041,7 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
         <div class="field"><a href="#p-opportunities-tab-current-type-debt">Clear all filters</a></div>
       </div></details>
     </form>
+    
     <p class="summary" role="status"><strong>1</strong> result · 0 look eligible · <span class="tag demo">1 synthetic demo</span></p>
     <div class="results"><article class="opp cat-debt">
         <div class="opp-main">
@@ -9928,6 +10107,7 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
         <div class="field"><a href="#p-opportunities-tab-investors-type-debt">Clear all filters</a></div>
       </div></details>
     </form>
+    
     <p class="summary" role="status"><strong>1</strong> result · 0 look eligible</p>
     <div class="results"><article class="opp cat-debt">
         <div class="opp-main">
@@ -9993,6 +10173,7 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
         <div class="field"><a href="#p-opportunities-tab-historical-type-debt">Clear all filters</a></div>
       </div></details>
     </form>
+    
     <p class="summary" role="status"><strong>0</strong> results</p>
     <div class="empty"><h3>No matches for these filters</h3><p>Try another funding type or <a href="#p-opportunities-tab-all">clear all filters</a>. You can also <a href="#p-intake">add an opportunity from a link or poster</a>.</p></div>
   
@@ -10038,6 +10219,7 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
         <div class="field"><a href="#p-opportunities-tab-current-type-accelerator">Clear all filters</a></div>
       </div></details>
     </form>
+    
     <p class="summary" role="status"><strong>0</strong> results · 0 look eligible</p>
     <div class="empty"><h3>No matches for these filters</h3><p>Try another funding type or <a href="#p-opportunities-tab-all">clear all filters</a>. You can also <a href="#p-intake">add an opportunity from a link or poster</a>.</p></div>
   
@@ -10083,6 +10265,7 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
         <div class="field"><a href="#p-opportunities-tab-investors-type-accelerator">Clear all filters</a></div>
       </div></details>
     </form>
+    
     <p class="summary" role="status"><strong>12</strong> results · 0 look eligible · <span class="tag demo">1 synthetic demo</span></p>
     <div class="results"><article class="opp cat-accelerator">
         <div class="opp-main">
@@ -10368,6 +10551,7 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
         <div class="field"><a href="#p-opportunities-tab-historical-type-accelerator">Clear all filters</a></div>
       </div></details>
     </form>
+    
     <p class="summary" role="status"><strong>0</strong> results</p>
     <div class="empty"><h3>No matches for these filters</h3><p>Try another funding type or <a href="#p-opportunities-tab-all">clear all filters</a>. You can also <a href="#p-intake">add an opportunity from a link or poster</a>.</p></div>
   
@@ -10413,6 +10597,7 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
         <div class="field"><a href="#p-opportunities-tab-current-type-prize">Clear all filters</a></div>
       </div></details>
     </form>
+    
     <p class="summary" role="status"><strong>2</strong> results · 0 look eligible · <span class="tag demo">2 synthetic demo</span></p>
     <div class="results"><article class="opp cat-prize">
         <div class="opp-main">
@@ -10498,6 +10683,7 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
         <div class="field"><a href="#p-opportunities-tab-investors-type-prize">Clear all filters</a></div>
       </div></details>
     </form>
+    
     <p class="summary" role="status"><strong>0</strong> results · 0 look eligible</p>
     <div class="empty"><h3>No matches for these filters</h3><p>Try another funding type or <a href="#p-opportunities-tab-all">clear all filters</a>. You can also <a href="#p-intake">add an opportunity from a link or poster</a>.</p></div>
   
@@ -10543,6 +10729,7 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
         <div class="field"><a href="#p-opportunities-tab-historical-type-prize">Clear all filters</a></div>
       </div></details>
     </form>
+    
     <p class="summary" role="status"><strong>0</strong> results</p>
     <div class="empty"><h3>No matches for these filters</h3><p>Try another funding type or <a href="#p-opportunities-tab-all">clear all filters</a>. You can also <a href="#p-intake">add an opportunity from a link or poster</a>.</p></div>
   
@@ -10587,6 +10774,32 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
     <p class="help" id="p-intake-673686e2-8509-4148-a63f-8b34d7581c9f--f-geographies-help">e.g. IN, IN-MH, GLOBAL</p>
     <input id="p-intake-673686e2-8509-4148-a63f-8b34d7581c9f--f-geographies" name="geographies" type="text" value="IN"  aria-describedby="p-intake-673686e2-8509-4148-a63f-8b34d7581c9f--f-geographies-help" ></div>
       <button>Save to my workspace</button> <button name="discard" value="1" class="secondary">Discard</button></form>
+</section>
+<section class="pg" id="p-setup-step-1" aria-label="Set up your profile">
+  
+  
+    <div class="setup">
+      <ol class="stepper" aria-label="Setup steps"><li class="now" aria-current="step"><a href="#p-setup-step-1"><span class="dot">1</span>Your startup</a></li><li class="" ><a href="#p-setup-step-2"><span class="dot">2</span>Where you are</a></li><li class="" ><a href="#p-setup-step-3"><span class="dot">3</span>What you’re raising</a></li><li class="" ><a href="#p-setup-step-4"><span class="dot">4</span>Extras</a></li></ol>
+      <div class="meter" role="img" aria-label="Profile 100% complete"><span style="width:100%"></span></div>
+      <p class="muted small">Profile 100% complete</p>
+      <form method="post" data-demo action="/w/ef31155b-4f65-42b8-ad93-035a5bd86491/setup?step=1" class="card">
+        
+      <h2>Tell us about your startup</h2>
+      <p class="muted">This takes about 3 minutes. Everything stays private to your team.</p>
+      <div class="field"><label for="p-setup-step-1--f-trading_name">Startup name</label><input id="p-setup-step-1--f-trading_name" name="trading_name" type="text" value="[DEMO] Sample Agri AI"></div>
+      <div class="field"><label for="p-setup-step-1--f-description">What does your startup do?</label><p class="help">One or two sentences, e.g. “Crop advice app for smallholder farmers”.</p>
+        <textarea id="p-setup-step-1--f-description" name="description" rows="3" maxlength="600">[DEMO] Synthetic startup used to test FundScout: crop advisory app for smallholder farmers.</textarea></div>
+      <fieldset class="field"><legend>Sector</legend><p class="help">Pick the closest one.</p><div class="choices"><label class="choice"><input type="radio" name="sector" value="agritech" checked><span>Agritech</span></label><label class="choice"><input type="radio" name="sector" value="fintech" ><span>Fintech</span></label><label class="choice"><input type="radio" name="sector" value="healthtech" ><span>Healthtech</span></label><label class="choice"><input type="radio" name="sector" value="edtech" ><span>Edtech</span></label><label class="choice"><input type="radio" name="sector" value="climate" ><span>Climate / cleantech</span></label><label class="choice"><input type="radio" name="sector" value="mobility" ><span>Mobility / logistics</span></label><label class="choice"><input type="radio" name="sector" value="saas" ><span>B2B SaaS</span></label><label class="choice"><input type="radio" name="sector" value="deeptech" ><span>Deep tech</span></label><label class="choice"><input type="radio" name="sector" value="consumer" ><span>Consumer</span></label><label class="choice"><input type="radio" name="sector" value="other" ><span>Other</span></label></div></fieldset>
+      <fieldset class="field"><legend>Who pays you?</legend><div class="choices"><label class="choice"><input type="radio" name="business_model" value="b2b" ><span>B2B</span></label><label class="choice"><input type="radio" name="business_model" value="b2c" ><span>B2C</span></label><label class="choice"><input type="radio" name="business_model" value="b2b2c" checked><span>B2B2C</span></label><label class="choice"><input type="radio" name="business_model" value="b2g" ><span>B2G (government customers)</span></label><label class="choice"><input type="radio" name="business_model" value="marketplace" ><span>Marketplace</span></label><label class="choice"><input type="radio" name="business_model" value="other" ><span>Other</span></label></div></fieldset>
+      <fieldset class="field"><legend>Company type</legend><p class="help">Many government schemes need a registered company.</p><div class="choices"><label class="choice"><input type="radio" name="entity_type" value="private_limited" checked><span>Private limited company</span></label><label class="choice"><input type="radio" name="entity_type" value="llp" ><span>LLP</span></label><label class="choice"><input type="radio" name="entity_type" value="partnership" ><span>Partnership firm</span></label><label class="choice"><input type="radio" name="entity_type" value="sole_proprietorship" ><span>Sole proprietorship</span></label><label class="choice"><input type="radio" name="entity_type" value="section_8" ><span>Section 8 / non-profit company</span></label><label class="choice"><input type="radio" name="entity_type" value="foreign_company" ><span>Company registered outside India</span></label><label class="choice"><input type="radio" name="entity_type" value="not_incorporated" ><span>Not yet incorporated</span></label><label class="choice"><input type="radio" name="entity_type" value="other" ><span>Other</span></label></div></fieldset>
+      <div class="field"><label for="p-setup-step-1--f-website">Website <span class="muted">(optional)</span></label><input id="p-setup-step-1--f-website" name="website" type="url" placeholder="https://" value="https://sample-agri-ai.invalid"></div>
+        <div class="setup-actions">
+          <span></span>
+          <span class="row"><a href="#p-opportunities" class="skip">Skip for now</a>
+          <button>Save and continue</button></span>
+        </div>
+      </form>
+    </div>
 </section>
 <section class="pg" id="p-profile-facts-history" aria-label="Fact history">
   
@@ -10652,6 +10865,83 @@ details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8
     </aside>
     </div>
   
+</section>
+<section class="pg" id="p-setup-step-2" aria-label="Set up your profile">
+  
+  
+    <div class="setup">
+      <ol class="stepper" aria-label="Setup steps"><li class="done" ><a href="#p-setup-step-1"><span class="dot">✓</span>Your startup</a></li><li class="now" aria-current="step"><a href="#p-setup-step-2"><span class="dot">2</span>Where you are</a></li><li class="" ><a href="#p-setup-step-3"><span class="dot">3</span>What you’re raising</a></li><li class="" ><a href="#p-setup-step-4"><span class="dot">4</span>Extras</a></li></ol>
+      <div class="meter" role="img" aria-label="Profile 100% complete"><span style="width:100%"></span></div>
+      <p class="muted small">Profile 100% complete</p>
+      <form method="post" data-demo action="/w/ef31155b-4f65-42b8-ad93-035a5bd86491/setup?step=2" class="card">
+        
+      <h2>Where are you today?</h2>
+      <fieldset class="field"><legend>Stage</legend><div class="choices"><label class="choice"><input type="radio" name="stage" value="idea" ><span>Idea<small>No product yet</small></span></label><label class="choice"><input type="radio" name="stage" value="pre_seed" ><span>Pre-seed<small>Prototype or first users</small></span></label><label class="choice"><input type="radio" name="stage" value="seed" checked><span>Seed<small>Product live, early revenue</small></span></label><label class="choice"><input type="radio" name="stage" value="series_a" ><span>Series A<small>Growing revenue</small></span></label><label class="choice"><input type="radio" name="stage" value="series_b" ><span>Series B</span></label><label class="choice"><input type="radio" name="stage" value="later" ><span>Later stage</span></label></div></fieldset>
+      <fieldset class="field"><legend>Where do you operate?</legend><p class="help">Tick every state where you work. Some schemes are state-specific.</p>
+        <label class="choice wide"><input type="checkbox" name="all_india" value="1" ><span>All of India</span></label>
+        <details class="states" open><summary>Choose states</summary>
+          <div class="choices small"><label class="choice"><input type="checkbox" name="states" value="IN-AP" ><span>Andhra Pradesh</span></label><label class="choice"><input type="checkbox" name="states" value="IN-AR" ><span>Arunachal Pradesh</span></label><label class="choice"><input type="checkbox" name="states" value="IN-AS" ><span>Assam</span></label><label class="choice"><input type="checkbox" name="states" value="IN-BR" ><span>Bihar</span></label><label class="choice"><input type="checkbox" name="states" value="IN-CT" ><span>Chhattisgarh</span></label><label class="choice"><input type="checkbox" name="states" value="IN-DL" ><span>Delhi</span></label><label class="choice"><input type="checkbox" name="states" value="IN-GA" ><span>Goa</span></label><label class="choice"><input type="checkbox" name="states" value="IN-GJ" ><span>Gujarat</span></label><label class="choice"><input type="checkbox" name="states" value="IN-HR" ><span>Haryana</span></label><label class="choice"><input type="checkbox" name="states" value="IN-HP" ><span>Himachal Pradesh</span></label><label class="choice"><input type="checkbox" name="states" value="IN-JK" ><span>Jammu &amp; Kashmir</span></label><label class="choice"><input type="checkbox" name="states" value="IN-JH" ><span>Jharkhand</span></label><label class="choice"><input type="checkbox" name="states" value="IN-KA" checked><span>Karnataka</span></label><label class="choice"><input type="checkbox" name="states" value="IN-KL" ><span>Kerala</span></label><label class="choice"><input type="checkbox" name="states" value="IN-LA" ><span>Ladakh</span></label><label class="choice"><input type="checkbox" name="states" value="IN-MP" ><span>Madhya Pradesh</span></label><label class="choice"><input type="checkbox" name="states" value="IN-MH" checked><span>Maharashtra</span></label><label class="choice"><input type="checkbox" name="states" value="IN-MN" ><span>Manipur</span></label><label class="choice"><input type="checkbox" name="states" value="IN-ML" ><span>Meghalaya</span></label><label class="choice"><input type="checkbox" name="states" value="IN-MZ" ><span>Mizoram</span></label><label class="choice"><input type="checkbox" name="states" value="IN-NL" ><span>Nagaland</span></label><label class="choice"><input type="checkbox" name="states" value="IN-OR" ><span>Odisha</span></label><label class="choice"><input type="checkbox" name="states" value="IN-PB" ><span>Punjab</span></label><label class="choice"><input type="checkbox" name="states" value="IN-RJ" ><span>Rajasthan</span></label><label class="choice"><input type="checkbox" name="states" value="IN-SK" ><span>Sikkim</span></label><label class="choice"><input type="checkbox" name="states" value="IN-TN" ><span>Tamil Nadu</span></label><label class="choice"><input type="checkbox" name="states" value="IN-TG" ><span>Telangana</span></label><label class="choice"><input type="checkbox" name="states" value="IN-TR" ><span>Tripura</span></label><label class="choice"><input type="checkbox" name="states" value="IN-UP" ><span>Uttar Pradesh</span></label><label class="choice"><input type="checkbox" name="states" value="IN-UT" ><span>Uttarakhand</span></label><label class="choice"><input type="checkbox" name="states" value="IN-WB" ><span>West Bengal</span></label><label class="choice"><input type="checkbox" name="states" value="IN-AN" ><span>Andaman &amp; Nicobar</span></label><label class="choice"><input type="checkbox" name="states" value="IN-CH" ><span>Chandigarh</span></label><label class="choice"><input type="checkbox" name="states" value="IN-DH" ><span>Dadra, Nagar Haveli, Daman &amp; Diu</span></label><label class="choice"><input type="checkbox" name="states" value="IN-LD" ><span>Lakshadweep</span></label><label class="choice"><input type="checkbox" name="states" value="IN-PY" ><span>Puducherry</span></label></div></details>
+      </fieldset>
+      <div class="field"><label for="p-setup-step-2--f-incorporation_date">When was the company registered?</label><p class="help">Leave blank if not registered yet. Many programmes only accept companies under 7 or 10 years old.</p>
+        <input id="p-setup-step-2--f-incorporation_date" name="incorporation_date" type="date" value="2023-03-15"></div>
+      <fieldset class="field"><legend>Are you recognised as a startup by DPIIT?</legend><p class="help">Most Indian government schemes require this.</p><div class="choices"><label class="choice"><input type="radio" name="dpiit" value="yes" checked><span>Yes</span></label><label class="choice"><input type="radio" name="dpiit" value="no" ><span>No</span></label><label class="choice"><input type="radio" name="dpiit" value="" ><span>Not sure</span></label></div></fieldset>
+      <div class="field"><label for="p-setup-step-2--f-team">Full-time team size <span class="muted">(optional)</span></label><input id="p-setup-step-2--f-team" name="team_size" type="number" min="0" inputmode="numeric" value="9"></div>
+        <div class="setup-actions">
+          <a class="btn secondary" href="#p-setup-step-1">Back</a>
+          <span class="row"><a href="#p-opportunities" class="skip">Skip for now</a>
+          <button>Save and continue</button></span>
+        </div>
+      </form>
+    </div>
+</section>
+<section class="pg" id="p-setup-step-3" aria-label="Set up your profile">
+  
+  
+    <div class="setup">
+      <ol class="stepper" aria-label="Setup steps"><li class="done" ><a href="#p-setup-step-1"><span class="dot">✓</span>Your startup</a></li><li class="done" ><a href="#p-setup-step-2"><span class="dot">✓</span>Where you are</a></li><li class="now" aria-current="step"><a href="#p-setup-step-3"><span class="dot">3</span>What you’re raising</a></li><li class="" ><a href="#p-setup-step-4"><span class="dot">4</span>Extras</a></li></ol>
+      <div class="meter" role="img" aria-label="Profile 100% complete"><span style="width:100%"></span></div>
+      <p class="muted small">Profile 100% complete</p>
+      <form method="post" data-demo action="/w/ef31155b-4f65-42b8-ad93-035a5bd86491/setup?step=3" class="card">
+        
+      <h2>What are you looking for?</h2>
+      <fieldset class="field"><legend>Types of funding</legend><p class="help">Pick all that you would consider.</p><div class="choices"><label class="choice"><input type="checkbox" name="funding_types" value="grant" checked><span>Grant</span></label><label class="choice"><input type="checkbox" name="funding_types" value="government_scheme" checked><span>Government scheme</span></label><label class="choice"><input type="checkbox" name="funding_types" value="equity" checked><span>Equity</span></label><label class="choice"><input type="checkbox" name="funding_types" value="debt" ><span>Debt / loan</span></label><label class="choice"><input type="checkbox" name="funding_types" value="accelerator" checked><span>Accelerator / incubator</span></label><label class="choice"><input type="checkbox" name="funding_types" value="prize" ><span>Prize / competition</span></label></div></fieldset>
+      <div class="field"><label for="p-setup-step-3--f-target">How much do you want to raise?</label><p class="help">An estimate is fine. Example: 50 lakh, or 2 crore.</p>
+    <div class="amount"><input id="p-setup-step-3--f-target" name="target" type="number" min="0" step="any" inputmode="decimal" value="50">
+    <select name="target_unit" aria-label="How much do you want to raise? unit"><option value="lakh" selected>₹ lakh</option><option value="crore" >₹ crore</option></select></div></div>
+      <div class="field"><label for="p-setup-step-3--f-revenue">Revenue in the last 12 months</label><p class="help">Leave blank if you have no revenue yet or prefer not to say.</p>
+    <div class="amount"><input id="p-setup-step-3--f-revenue" name="revenue" type="number" min="0" step="any" inputmode="decimal" value="40">
+    <select name="revenue_unit" aria-label="Revenue in the last 12 months unit"><option value="lakh" selected>₹ lakh</option><option value="crore" >₹ crore</option></select></div></div>
+      <fieldset class="field"><legend>Where should we look?</legend><div class="choices"><label class="choice"><input type="radio" name="geo_scope" value="india_only" ><span>India only</span></label><label class="choice"><input type="radio" name="geo_scope" value="india_plus_international" checked><span>India and international<small>Indian results shown first</small></span></label></div></fieldset>
+      <div class="field"><label for="p-setup-step-3--f-timeline">When do you want to close? <span class="muted">(optional)</span></label><input id="p-setup-step-3--f-timeline" name="timeline" type="text" placeholder="e.g. by June 2027" value=""></div>
+        <div class="setup-actions">
+          <a class="btn secondary" href="#p-setup-step-2">Back</a>
+          <span class="row"><a href="#p-opportunities" class="skip">Skip for now</a>
+          <button>Save and continue</button></span>
+        </div>
+      </form>
+    </div>
+</section>
+<section class="pg" id="p-setup-step-4" aria-label="Set up your profile">
+  
+  
+    <div class="setup">
+      <ol class="stepper" aria-label="Setup steps"><li class="done" ><a href="#p-setup-step-1"><span class="dot">✓</span>Your startup</a></li><li class="done" ><a href="#p-setup-step-2"><span class="dot">✓</span>Where you are</a></li><li class="done" ><a href="#p-setup-step-3"><span class="dot">✓</span>What you’re raising</a></li><li class="now" aria-current="step"><a href="#p-setup-step-4"><span class="dot">4</span>Extras</a></li></ol>
+      <div class="meter" role="img" aria-label="Profile 100% complete"><span style="width:100%"></span></div>
+      <p class="muted small">Profile 100% complete</p>
+      <form method="post" data-demo action="/w/ef31155b-4f65-42b8-ad93-035a5bd86491/setup?step=4" class="card">
+        
+      <h2>A few optional extras</h2>
+      <p class="muted">These help with impact-focused grants and prizes. Skip anything you like.</p>
+      <fieldset class="field"><legend>Impact themes</legend><div class="choices"><label class="choice"><input type="checkbox" name="themes" value="agriculture" checked><span>Agriculture</span></label><label class="choice"><input type="checkbox" name="themes" value="climate" checked><span>Climate</span></label><label class="choice"><input type="checkbox" name="themes" value="rural_livelihoods" checked><span>Rural livelihoods</span></label><label class="choice"><input type="checkbox" name="themes" value="gender_impact" ><span>Gender impact</span></label><label class="choice"><input type="checkbox" name="themes" value="financial_inclusion" ><span>Financial inclusion</span></label><label class="choice"><input type="checkbox" name="themes" value="health" ><span>Health</span></label><label class="choice"><input type="checkbox" name="themes" value="education" ><span>Education</span></label></div></fieldset>
+      <fieldset class="field"><legend>Is your startup women-led?</legend><p class="help">Optional and private to your team. Some programmes are only for women-led startups.</p><div class="choices"><label class="choice"><input type="radio" name="women_led" value="yes" ><span>Yes</span></label><label class="choice"><input type="radio" name="women_led" value="no" ><span>No</span></label><label class="choice"><input type="radio" name="women_led" value="" checked><span>Prefer not to say</span></label></div></fieldset>
+      <div class="callout">Have a pitch deck? <a href="#p-not-in-demo">Upload it on your profile</a> and FundScout will suggest more details for you to approve.</div>
+        <div class="setup-actions">
+          <a class="btn secondary" href="#p-setup-step-3">Back</a>
+          <span class="row"><a href="#p-opportunities" class="skip">Skip for now</a>
+          <button>Finish and see my matches</button></span>
+        </div>
+      </form>
+    </div>
 </section>
 <section class="pg" id="p-privacy" aria-label="Privacy &amp; data">
   

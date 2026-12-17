@@ -15,15 +15,26 @@ const pwOk = (p: string) => p.length >= 12;
 // Used to equalise timing when the email does not exist.
 const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', 12);
 
+const AUTH_ASIDE = html`<aside class="auth-aside" aria-label="Why FundScout">
+  <p class="eyebrow">For Indian startups</p>
+  <h2>Every kind of funding, matched to your startup</h2>
+  <ul class="ticks"><li>Grants, schemes, investors, debt, accelerators and prizes in one search</li>
+  <li>Fit score and eligibility shown separately, with the official source</li>
+  <li>Track applications and exactly which deck you sent</li>
+  <li>Private to your team. Never used to train AI.</li></ul></aside>`;
+
 authRouter.get('/signup', (req, res) => {
   res.send(page(req, 'Create account', html`
-    <h1>Create your FundScout account</h1>
+    <div class="auth"><div class="auth-main">
+    <h1>Create your free account</h1>
+    <p class="muted">It takes a minute.</p>
     <form method="post" action="/signup" class="card">${csrfField(req)}
       ${field('Your name', 'display_name', '', { required: true })}
       ${field('Work email', 'email', '', { type: 'email', required: true })}
       ${field('Password', 'password', '', { type: 'password', required: true, help: 'At least 12 characters. A passphrase is easiest to remember.' })}
-      <button>Create account</button>
-    </form>`).toString());
+      <button class="wide">Create account</button>
+    </form>
+    <p class="muted">Already have an account? <a href="/login">Sign in</a></p></div>${AUTH_ASIDE}</div>`).toString());
 });
 
 authRouter.post('/signup', ah(async (req, res) => {
@@ -46,13 +57,14 @@ authRouter.post('/signup', ah(async (req, res) => {
 
 authRouter.get('/login', (req, res) => {
   res.send(page(req, 'Sign in', html`
-    <h1>Sign in</h1>
+    <div class="auth"><div class="auth-main">
+    <h1>Welcome back</h1>
     <form method="post" action="/login" class="card">${csrfField(req)}
       ${field('Email', 'email', '', { type: 'email', required: true })}
       ${field('Password', 'password', '', { type: 'password', required: true })}
-      <button>Sign in</button>
+      <button class="wide">Sign in</button>
     </form>
-    <p>New here? <a href="/signup">Create an account</a>.</p>`).toString());
+    <p class="muted">New here? <a href="/signup">Create an account</a>.</p></div>${AUTH_ASIDE}</div>`).toString());
 });
 
 authRouter.post('/login', ah(async (req, res) => {

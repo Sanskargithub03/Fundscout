@@ -10,6 +10,18 @@ import { takeFlash } from '../lib/http.js';
 import { LABELS } from '../domain/format.js';
 import { deadlineView, freshness, DeadlineBasis } from '../domain/deadlines.js';
 
+const LOGO = raw(`<svg class="logo" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false"><defs><linearGradient id="fsg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e6e5c"/><stop offset="1" stop-color="#1fa386"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#fsg)"/><path d="M10 23V9h11M10 16h8" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="23.5" cy="22.5" r="3.2" fill="#f2a93b"/></svg>`);
+
+function navItems(base: string, path: string) {
+  const items: [string, string][] = [['', 'Dashboard'], ['/opportunities', 'Find funding'], ['/intake', 'Check a link or poster'], ['/applications', 'Track applications'],
+    ['/pipeline', 'Investor pipeline'], ['/documents', 'Documents'], ['/profile', 'Startup profile']];
+  return items.map(([suffix, label]) => {
+    const href = base + suffix;
+    const on = suffix === '' ? path === base : path === href || path.startsWith(href + '/') || (suffix === '/profile' && path.startsWith(base + '/setup'));
+    return html`<a href="${href}" ${on ? raw('class="on" aria-current="page"') : ''}>${label}</a>`;
+  });
+}
+
 export function page(req: Request, title: string, body: SafeHtml, opts: { wsList?: { id: string; name: string }[]; unread?: number } = {}) {
   const u = req.user;
   const ws = req.ws;
@@ -17,13 +29,7 @@ export function page(req: Request, title: string, body: SafeHtml, opts: { wsList
   const base = ws ? `/w/${ws.id}` : '';
   const nav = ws ? html`
     <nav aria-label="Main" class="mainnav">
-      <a href="${base}">Dashboard</a>
-      <a href="${base}/opportunities">Find funding</a>
-      <a href="${base}/intake">Check a link or poster</a>
-      <a href="${base}/applications">Track applications</a>
-      <a href="${base}/pipeline">Investor pipeline</a>
-      <a href="${base}/documents">Documents</a>
-      <a href="${base}/profile">Startup profile</a>
+      ${navItems(base, req.path)}
     </nav>` : '';
   return html`<!doctype html>
 <html lang="en">
@@ -33,10 +39,10 @@ export function page(req: Request, title: string, body: SafeHtml, opts: { wsList
 <title>${title} · FundScout</title>
 <link rel="stylesheet" href="/static/styles.css?v=${CSS_VERSION}">
 </head>
-<body>
+<body class="${u ? 'in' : 'out'}">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
-  <div class="brand"><a href="/">FundScout</a></div>
+  <div class="brand"><a href="/">${LOGO}<span>FundScout</span></a></div>
   ${ws ? html`<div class="wsname" title="Current workspace">${ws.name}${ws.viaSupportGrant ? html` <span class="tag warn">Support access (read-only, audited)</span>` : ''}</div>` : ''}
   <div class="userbox">
     ${u ? html`
