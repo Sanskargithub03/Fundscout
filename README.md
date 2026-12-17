@@ -51,7 +51,7 @@ Demo logins are `founder@`, `teammate@`, `advisor@`, `curator@` and `admin@demo.
 
 ## Shareable demo site
 
-`npx tsx scripts/export-static.ts` signs in as the synthetic demo founder and curator, crawls their pages, and writes one read-only file, `dist-static/index.html`, opening on a plain-English "How it works" guide. Forms in it do nothing. The current copy is hosted as a private claude.ai artifact (https://claude.ai/artifact/YA6o1BiENBfZ3ddzVQsFiT) that the owner can share. Running the full app online (sign-up, saving, uploads) needs a Node host with PostgreSQL; see docs/ARCHITECTURE.md.
+`npx tsx scripts/export-static.ts` signs in as the synthetic demo founder and curator, crawls their pages, and writes one read-only file, `dist-static/index.html`, opening on a plain-English "How it works" guide. Forms in it do nothing. It is hosted on GitHub Pages at https://sanskargithub03.github.io/Fundscout/ (from `site/index.html` via `.github/workflows/pages.yml`) and as a claude.ai artifact (https://claude.ai/artifact/YA6o1BiENBfZ3ddzVQsFiT). Running the full app online (sign-up, saving, uploads) needs a Node host with PostgreSQL; see docs/ARCHITECTURE.md.
 
 ## Environment variables
 
