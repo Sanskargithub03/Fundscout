@@ -74,7 +74,7 @@ setupRouter.get('/w/:ws/setup', ...W, ah(async (req, res) => {
     body = html`
       <h2>Tell us about your startup</h2>
       <p class="muted">This takes about 3 minutes. Everything stays private to your team.</p>
-      <div class="field"><label for="f-trading_name">Startup name</label><input id="f-trading_name" name="trading_name" value="${w.trading_name ?? w.legal_name ?? ''}"></div>
+      <div class="field"><label for="f-trading_name">Startup name</label><input id="f-trading_name" name="trading_name" type="text" value="${w.trading_name ?? w.legal_name ?? ''}"></div>
       <div class="field"><label for="f-description">What does your startup do?</label><p class="help">One or two sentences, e.g. “Crop advice app for smallholder farmers”.</p>
         <textarea id="f-description" name="description" rows="3" maxlength="600">${p.description ?? ''}</textarea></div>
       ${group('Sector', 'Pick the closest one.', html`${Object.entries(SECTORS).map(([k, l]) => choice('radio', 'sector', k, l, p.sector === k))}`)}
@@ -103,7 +103,7 @@ setupRouter.get('/w/:ws/setup', ...W, ah(async (req, res) => {
       ${amountField('How much do you want to raise?', 'target', prefs.target_amount, 'An estimate is fine. Example: 50 lakh, or 2 crore.')}
       ${amountField('Revenue in the last 12 months', 'revenue', facts.revenue_annual?.value_num ?? null, 'Leave blank if you have no revenue yet or prefer not to say.')}
       ${group('Where should we look?', null, html`${choice('radio', 'geo_scope', 'india_only', 'India only', prefs.geo_scope === 'india_only')}${choice('radio', 'geo_scope', 'india_plus_international', 'India and international', prefs.geo_scope === 'india_plus_international', 'Indian results shown first')}`)}
-      <div class="field"><label for="f-timeline">When do you want to close? <span class="muted">(optional)</span></label><input id="f-timeline" name="timeline" placeholder="e.g. by June 2027" value="${prefs.timeline ?? ''}"></div>`;
+      <div class="field"><label for="f-timeline">When do you want to close? <span class="muted">(optional)</span></label><input id="f-timeline" name="timeline" type="text" placeholder="e.g. by June 2027" value="${prefs.timeline ?? ''}"></div>`;
   } else {
     const wl = facts.women_led?.value_text ?? '';
     body = html`
