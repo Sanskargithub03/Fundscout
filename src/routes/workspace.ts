@@ -1,4 +1,5 @@
 import { profileCompleteness } from '../domain/completeness.js';
+import { officialBtn } from './opportunities.js';
 import { Router } from 'express';
 import { q, one, tx } from '../db.js';
 import { ah, flash, str, HttpError, uuidOk, P } from '../lib/http.js';
@@ -54,7 +55,7 @@ wsRouter.get('/w/:ws', requireLogin, workspaceAccess('viewer'), ah(async (req, r
   const ws = req.ws!;
   const base = `/w/${ws.id}`;
   const profile = await loadMatchProfile(ws.id);
-  const opps = await q<any>(`SELECT o.*, org.name AS org_name FROM opportunities o LEFT JOIN organizations org ON org.id=o.organization_id
+  const opps = await q<any>(`SELECT o.*, org.name AS org_name, org.website AS org_website, org.submission_route FROM opportunities o LEFT JOIN organizations org ON org.id=o.organization_id
      LEFT JOIN saved_items s ON s.workspace_id=$1 AND s.opportunity_id=o.id
      WHERE ${VISIBLE} AND o.lead_type <> 'historical' AND coalesce(s.state,'') <> 'dismissed' AND o.status NOT IN ('closed')
        AND ($2 = 'india_plus_international' OR o.is_international = false)`, [ws.id, profile.prefs.geo_scope]);
@@ -71,7 +72,8 @@ wsRouter.get('/w/:ws', requireLogin, workspaceAccess('viewer'), ah(async (req, r
     <h2>Most relevant right now</h2>
     ${scored.length ? scored.map(({ o, m }) => html`<div class="card"><h3><a href="${base}/opportunities/${o.id}">${o.name}</a> ${demoBadge(o.is_demo)}</h3>
         <div class="meta">${leadBadge(o.lead_type)} ${fitBadge(m.fit)} ${eligBadge(m.eligibility)} <span>${o.org_name ?? ''}</span></div>
-        <div class="meta">${deadlineLine(o)}</div></div>`)
+        <div class="meta">${deadlineLine(o)}</div>
+        <div class="row">${officialBtn(o)}<a class="btn secondary small" href="${base}/opportunities/${o.id}">Details</a></div></div>`)
       : empty('No opportunities yet', 'The catalog is empty or filtered out by your geography setting.')}
     <h2>Upcoming deadlines (saved)</h2>
     ${deadlines.length ? html`<ul>${deadlines.map((d) => html`<li><a href="${base}/opportunities/${d.id}">${d.name}</a> — ${deadlineLine(d)}</li>`)}</ul>` : html`<p class="muted">Save opportunities to see their deadlines here.</p>`}

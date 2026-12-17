@@ -44,7 +44,24 @@ function availability(o: any) {
   if (o.lead_type === 'historical') return html`<span class="muted">Past funding, not open</span>`;
   return deadlineLine(o);
 }
-const officialLink = (o: any) => o.application_url || o.submission_route || o.org_website || null;
+/**
+ * The official link to send founders to: the application page, else the funder's submission route, else its website.
+ * Only for records verified from an official source; demo records and reserved .invalid addresses never get a link.
+ */
+export function officialLink(o: any): string | null {
+  if (o.is_demo || o.verification !== 'verified') return null;
+  for (const u of [o.application_url, o.submission_route, o.org_website]) {
+    const h = safeHref(u);
+    if (h && !/\.invalid(\/|:|$)/i.test(new URL(h).hostname + '/')) return h;
+  }
+  return null;
+}
+export const noLinkReason = (o: any) => o.is_demo ? 'Demo record: no real website' : 'No verified official link yet';
+export const officialBtn = (o: any, cls = 'btn small') => {
+  const h = officialLink(o);
+  return h ? html`<a class="${cls}" href="${h}" target="_blank" rel="noopener noreferrer nofollow">Official site ↗<span class="sr-only"> (opens ${new URL(h).hostname} in a new tab)</span></a>`
+    : html`<span class="nolink">${noLinkReason(o)}</span>`;
+};
 
 oppRouter.get('/w/:ws/opportunities', ...W('viewer'), ah(async (req, res) => {
   const ws = req.ws!;
@@ -153,11 +170,11 @@ oppRouter.get('/w/:ws/opportunities', ...W('viewer'), ah(async (req, res) => {
           </dl>
           <p class="src">${freshLine(o.last_checked_at, o.fresh_days)} · ${label('verification', o.verification)}</p>
         </div>
-        ${hist ? html`<div class="opp-side"><p class="muted">Past funding lead. No fit or eligibility shown.</p></div>` : html`<div class="opp-side">
+        ${hist ? html`<div class="opp-side"><p class="muted">Past funding lead. No fit or eligibility shown.</p><div class="side-links">${officialBtn(o)}<a class="btn secondary small" href="${base}/opportunities/${o.id}">Details</a></div></div>` : html`<div class="opp-side">
           ${fitScore(m.fit)}
           ${eligBadge(m.eligibility)}
           ${blocker ? html`<p class="why">${blocker.explanation}</p>` : ''}
-          <a class="btn secondary small" href="${base}/opportunities/${o.id}">View details</a>
+          <div class="side-links">${officialBtn(o)}<a class="btn secondary small" href="${base}/opportunities/${o.id}">Details</a></div>
         </div>`}
       </article>`;
     })}</div>`
@@ -194,7 +211,7 @@ oppRouter.get('/w/:ws/opportunities/:id', ...W('viewer'), ah(async (req, res) =>
     <header class="opp-head cat-${o.category}">
       <div class="opp-tags"><span class="typechip cat-${o.category}">${label('category', o.category)}</span> ${leadBadge(o.lead_type)} <span class="tag">${label('status', o.status)}</span> ${demoBadge(o.is_demo)}</div>
       <h1>${o.name}</h1>
-      <p class="by">${o.org_name ? html`by ${o.org_name}` : 'Funder not recorded'}${o.org_website ? html` · ${extLink(o.org_website, 'website')}` : ''}</p>
+      <p class="by">${o.org_name ? html`by ${o.org_name}` : 'Funder not recorded'}${o.org_website && !o.is_demo ? html` · ${extLink(o.org_website, 'website')}` : ''}</p>
       ${o.summary ? html`<p class="lede">${o.summary}</p>` : ''}
     </header>
     ${o.is_demo ? html`<div class="callout warn"><strong>Demo data.</strong> This is a synthetic record created to test FundScout. The organisation, programme, amounts and links are not real.</div>` : ''}
@@ -261,7 +278,7 @@ oppRouter.get('/w/:ws/opportunities/:id', ...W('viewer'), ah(async (req, res) =>
     </div>
 
     <aside class="detail-side" aria-label="Your match and actions">
-      ${official ? html`<a class="btn big" href="${safeHref(official)}" target="_blank" rel="noopener noreferrer nofollow">Official page ↗</a>` : html`<p class="muted">No official link recorded.</p>`}
+      ${official ? html`<a class="btn big" href="${official}" target="_blank" rel="noopener noreferrer nofollow">Visit official site ↗</a><p class="muted small">Opens ${new URL(official).hostname} in a new tab.</p>` : html`<p class="nolink">${noLinkReason(o)}</p>`}
       ${!hist ? html`<div class="side-score">${fitScore(m.fit)}<div>${eligBadge(m.eligibility)}</div></div>` : ''}
       ${edit ? html`<div class="side-actions">
         <form method="post" action="${base}/opportunities/${o.id}/save">${csrfField(req)}<input type="hidden" name="state" value="${saved?.state === 'saved' ? 'unsave' : 'saved'}"><button>${saved?.state === 'saved' ? 'Remove from saved' : 'Save'}</button></form>

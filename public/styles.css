@@ -242,3 +242,7 @@ main>*:nth-child(2){animation-delay:.04s}main>*:nth-child(3){animation-delay:.08
 }
 .userbox .linklike{text-decoration:none;font-weight:600}.userbox .linklike:hover{text-decoration:underline}
 .card h3 a{text-decoration:none}.card h3 a:hover{text-decoration:underline}
+/* Official links */
+.side-links{display:flex;flex-wrap:wrap;gap:8px}
+.nolink{display:inline-block;font-size:.85rem;color:var(--muted);background:var(--soft);border:1px dashed var(--line-strong);border-radius:10px;padding:5px 10px}
+p.nolink{display:block;text-align:center}
