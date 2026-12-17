@@ -70,6 +70,22 @@ describe('eligibility', () => {
   it('no rules recorded is Cannot determine', () => {
     expect(computeMatch(profile(), opp(), now).eligibility).toBe('Cannot determine');
   });
+  it('investor focus is a preference: a match is at most Likely eligible, a miss is a potential blocker', () => {
+    const pref = (list: string[]) => crit({ key: 'stage', label: 'Stage focus', operator: 'in', value_num: null, currency: null, value_list: list, hard: false });
+    const ok = computeMatch(profile(), opp({ criteria: [pref(['seed', 'series_a'])] }), now);
+    expect(ok.eligibility).toBe('Likely eligible');
+    expect(ok.criteria[0].requirement).toBe('one of: Seed, Series A');
+    expect(computeMatch(profile(), opp({ criteria: [pref(['series_b'])] }), now).eligibility).toBe('Potential blocker');
+    expect(computeMatch(profile({ stage: null }), opp({ criteria: [pref(['seed'])] }), now).eligibility).toBe('Cannot determine');
+  });
+  it('rules a person must check do not hide checked rules', () => {
+    const m = crit({ key: 'custom', label: 'Indian promoters hold 51%', operator: 'manual', value_num: null });
+    const age = crit({ key: 'company_age_years', label: 'Incorporated within 5 years', operator: 'lte', value_num: 5, currency: null });
+    const r = computeMatch(profile(), opp({ criteria: [age, m] }), now);
+    expect(r.eligibility).toBe('Likely eligible');
+    expect(r.eligibilityReason).toContain('Confirm yourself: Indian promoters hold 51%');
+    expect(computeMatch(profile(), opp({ criteria: [m] }), now).eligibility).toBe('Cannot determine');
+  });
   it('flag_only policy does not change ranking', () => {
     const p = profile(); p.prefs.blocker_policy = 'flag_only';
     const r = computeMatch(p, opp({ criteria: [crit({})] }), now);

@@ -1,4 +1,5 @@
 import { money } from './format.js';
+import { STAGES, SECTORS, ENTITY_TYPES } from './options.js';
 
 export const SCORING_VERSION = 'fit-v1';
 
@@ -200,13 +201,15 @@ function companyAgeYears(incorporation: string | null, now: Date): number | null
   return (now.getTime() - d.getTime()) / (365.25 * 86_400_000);
 }
 
+const OPT_LABELS: Record<string, Record<string, string>> = { stage: STAGES, sector: SECTORS, entity_type: ENTITY_TYPES, country_of_incorporation: { IN: 'India' } };
+const optLabel = (key: string, v: string) => OPT_LABELS[key]?.[v] ?? v;
 function describeRequirement(c: Criterion): string {
   const num = c.value_num != null ? (c.currency ? money(c.value_num, c.currency) : `${c.value_num}${c.key === 'company_age_years' ? ' years' : ''}`) : c.value_text ?? '';
   switch (c.operator) {
     case 'gte': return `at least ${num}`;
     case 'lte': return `at most ${num}`;
-    case 'eq': return `${num}`;
-    case 'in': return `one of: ${(c.value_list ?? []).join(', ')}`;
+    case 'eq': return c.value_num != null ? `${num}` : optLabel(c.key, c.value_text ?? '');
+    case 'in': return `one of: ${(c.value_list ?? []).map((v) => optLabel(c.key, v)).join(', ')}`;
     case 'exists': return 'must be provided';
     default: return c.source_wording ?? 'See source wording';
   }
@@ -227,7 +230,7 @@ export function evaluateCriterion(c: Criterion, p: MatchProfile, now = new Date(
     if (!v) return out('unknown', 'Not in your profile', `Add ${c.label.toLowerCase()} to your profile to check this.`);
     const list = c.operator === 'in' ? c.value_list ?? [] : [c.value_text ?? ''];
     const ok = list.map(norm).includes(norm(v));
-    return out(ok ? 'met' : 'not_met', v, ok ? 'Your profile matches the stated requirement.' : 'Your profile does not match the stated requirement.');
+    return out(ok ? 'met' : 'not_met', optLabel(c.key, v), ok ? 'Your profile matches the stated requirement.' : 'Your profile does not match the stated requirement.');
   }
   if (c.key === 'company_age_years') {
     const age = companyAgeYears(p.incorporation_date, now);
@@ -266,18 +269,29 @@ function numeric(c: Criterion, value: number, shown: string, out: (r: any, pv: s
 
 export function summarizeEligibility(cs: CriterionResult[]): { eligibility: Eligibility; reason: string } {
   if (!cs.length) return { eligibility: 'Cannot determine', reason: 'No eligibility rules have been recorded for this opportunity yet.' };
-  const hardNot = cs.filter((c) => c.hard && c.result === 'not_met');
-  const softNot = cs.filter((c) => !c.hard && c.result === 'not_met');
-  const hardUnknown = cs.filter((c) => c.hard && c.result === 'unknown');
-  const softUnknown = cs.filter((c) => !c.hard && c.result === 'unknown');
+  const names = (xs: CriterionResult[]) => xs.map((c) => c.label).join(', ');
+  const manual = cs.filter((c) => c.operator === 'manual');
+  const auto = cs.filter((c) => c.operator !== 'manual');
+  const hardNot = auto.filter((c) => c.hard && c.result === 'not_met');
+  const softNot = auto.filter((c) => !c.hard && c.result === 'not_met');
+  const hardUnknown = auto.filter((c) => c.hard && c.result === 'unknown');
+  const softUnknown = auto.filter((c) => !c.hard && c.result === 'unknown');
+  const met = auto.filter((c) => c.result === 'met');
+  const hardManual = manual.filter((c) => c.hard);
+  const confirm = manual.length ? ` Confirm yourself: ${names(manual)}.` : '';
   if (hardNot.length) {
     const firm = hardNot.filter((c) => c.confidence === 'high');
-    if (firm.length) return { eligibility: 'Not eligible', reason: `Hard requirement not met: ${firm.map((c) => c.label).join(', ')}.` };
-    return { eligibility: 'Potential blocker', reason: `A requirement appears not met (${hardNot.map((c) => c.label).join(', ')}), but the source wording is not certain.` };
+    if (firm.length) return { eligibility: 'Not eligible', reason: `Hard requirement not met: ${names(firm)}.` };
+    return { eligibility: 'Potential blocker', reason: `A requirement appears not met (${names(hardNot)}), but the source wording is not certain.` };
   }
-  if (softNot.length) return { eligibility: 'Potential blocker', reason: `Preference not met: ${softNot.map((c) => c.label).join(', ')}.` };
-  if (hardUnknown.length) return { eligibility: 'Cannot determine', reason: `Missing information for: ${hardUnknown.map((c) => c.label).join(', ')}.` };
+  if (softNot.length) return { eligibility: 'Potential blocker', reason: `Outside the stated focus: ${names(softNot)}.${confirm}` };
+  if (hardUnknown.length) return { eligibility: 'Cannot determine', reason: `Missing information for: ${names(hardUnknown)}.${confirm}` };
+  // Only rules a person must check against the source wording, and nothing checked automatically.
+  if (!met.length && !softUnknown.length) return { eligibility: 'Cannot determine', reason: `These rules need your check against the official wording: ${names(manual)}.` };
+  if (!met.length) return { eligibility: 'Cannot determine', reason: `Missing information for: ${names(softUnknown)}.${confirm}` };
   const selfReported = cs.some((c) => c.explanation.includes('self-reported'));
-  if (softUnknown.length || selfReported) return { eligibility: 'Likely eligible', reason: softUnknown.length ? `All hard rules met; unknown: ${softUnknown.map((c) => c.label).join(', ')}.` : 'All rules met based on self-reported figures.' };
+  const preferencesOnly = !cs.some((c) => c.hard);
+  if (preferencesOnly) return { eligibility: 'Likely eligible', reason: `Matches the stated focus (${names(met)}). Investors and programmes decide case by case.${softUnknown.length ? ` Unknown: ${names(softUnknown)}.` : ''}${confirm}` };
+  if (hardManual.length || softUnknown.length || selfReported || manual.length) return { eligibility: 'Likely eligible', reason: `Checked rules are met${softUnknown.length ? `; unknown: ${names(softUnknown)}` : ''}${selfReported ? ' (some figures are self-reported)' : ''}.${confirm}` };
   return { eligibility: 'Eligible', reason: 'All recorded rules are met.' };
 }

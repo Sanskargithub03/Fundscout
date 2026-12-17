@@ -246,3 +246,14 @@ main>*:nth-child(2){animation-delay:.04s}main>*:nth-child(3){animation-delay:.08
 .side-links{display:flex;flex-wrap:wrap;gap:8px}
 .nolink{display:inline-block;font-size:.85rem;color:var(--muted);background:var(--soft);border:1px dashed var(--line-strong);border-radius:10px;padding:5px 10px}
 p.nolink{display:block;text-align:center}
+
+/* Already applied */
+.applied{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:10px}
+.applied form.inline{display:inline;margin:0}
+.tag.applied-tag{background:#e6f2ef;color:#0a5a4b;border:1px solid #b9dcd3;font-weight:600}
+.applied.past .tag.applied-tag{background:#fdf3e1;color:#7a4b00;border-color:#f2d39b}
+.applied-form{display:flex;gap:6px;align-items:center;margin-top:10px}
+.applied-form select{width:auto;padding:4px 8px;font-size:.85rem;min-height:0}
+.applied-form.big select{padding:7px 10px;font-size:.95rem}
+.side-applied{margin:12px 0;padding:12px 0;border-top:1px solid var(--line,#e5e2da);border-bottom:1px solid var(--line,#e5e2da)}
+.side-applied .help{margin:0 0 4px}

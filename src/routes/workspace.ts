@@ -1,4 +1,5 @@
 import { profileCompleteness } from '../domain/completeness.js';
+import { appliedYears, currentYear } from '../domain/applied.js';
 import { officialBtn } from './opportunities.js';
 import { Router } from 'express';
 import { q, one, tx } from '../db.js';
@@ -58,7 +59,9 @@ wsRouter.get('/w/:ws', requireLogin, workspaceAccess('viewer'), ah(async (req, r
   const opps = await q<any>(`SELECT o.*, org.name AS org_name, org.website AS org_website, org.submission_route FROM opportunities o LEFT JOIN organizations org ON org.id=o.organization_id
      LEFT JOIN saved_items s ON s.workspace_id=$1 AND s.opportunity_id=o.id
      WHERE ${VISIBLE} AND o.lead_type <> 'historical' AND coalesce(s.state,'') <> 'dismissed' AND o.status NOT IN ('closed')
-       AND ($2 = 'india_plus_international' OR o.is_international = false)`, [ws.id, profile.prefs.geo_scope]);
+       AND ($2 = 'india_plus_international' OR o.is_international = false)
+       AND NOT EXISTS (SELECT 1 FROM applications ap WHERE ap.workspace_id=$1 AND ap.opportunity_id=o.id AND ap.applied_year=$3 AND ap.status <> 'archived')`, [ws.id, profile.prefs.geo_scope, currentYear()]);
+  const applied = await appliedYears(ws.id);
   const crit = await criteriaFor(opps.map((o) => o.id));
   const scored = opps.map((o) => ({ o, m: computeMatch(profile, toMatchOpp(o, crit[o.id] ?? [])) })).sort((a, b) => b.m.rankingScore - a.m.rankingScore).slice(0, 5);
   const deadlines = await q<any>(`SELECT o.id, o.name, o.deadline_at, o.deadline_timezone, o.deadline_basis FROM saved_items s JOIN opportunities o ON o.id=s.opportunity_id
@@ -71,7 +74,7 @@ wsRouter.get('/w/:ws', requireLogin, workspaceAccess('viewer'), ah(async (req, r
     ${comp.pct < 100 ? setupPrompt(base, comp) : ''}
     <h2>Most relevant right now</h2>
     ${scored.length ? scored.map(({ o, m }) => html`<div class="card"><h3><a href="${base}/opportunities/${o.id}">${o.name}</a> ${demoBadge(o.is_demo)}</h3>
-        <div class="meta">${leadBadge(o.lead_type)} ${fitBadge(m.fit)} ${eligBadge(m.eligibility)} <span>${o.org_name ?? ''}</span></div>
+        <div class="meta">${leadBadge(o.lead_type)} ${fitBadge(m.fit)} ${eligBadge(m.eligibility)} <span>${o.org_name ?? ''}</span>${applied.get(o.id) ? html` <span class="tag applied-tag">You applied in ${applied.get(o.id)}</span>` : ''}</div>
         <div class="meta">${deadlineLine(o)}</div>
         <div class="row">${officialBtn(o)}<a class="btn secondary small" href="${base}/opportunities/${o.id}">Details</a></div></div>`)
       : empty('No opportunities yet', 'The catalog is empty or filtered out by your geography setting.')}

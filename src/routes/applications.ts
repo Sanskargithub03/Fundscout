@@ -19,10 +19,10 @@ appRouter.get('/w/:ws/applications', ...W('viewer'), ah(async (req, res) => {
   const rows = await q<any>(`SELECT a.*, (SELECT count(*)::int FROM submission_snapshots s WHERE s.application_id=a.id) AS snaps FROM applications a WHERE workspace_id=$1 ${showArchived ? '' : `AND status <> 'archived'`} ORDER BY updated_at DESC`, [ws.id]);
   res.send(page(req, 'Track applications', html`<h1>Track applications</h1>
     <p>Record where you are with each application and keep the exact files you submitted. FundScout records what you tell it; it cannot confirm a funder received anything.</p>
-    ${rows.length ? html`<table><thead><tr><th>Application</th><th>Status</th><th>Deadline</th><th>Submitted</th><th>Follow up</th><th>Snapshots</th></tr></thead><tbody>
-      ${rows.map((a) => html`<tr><td><a href="/w/${ws.id}/applications/${a.id}">${a.title}</a></td><td>${label('app_status', a.status)}</td><td>${a.deadline_at ? new Date(a.deadline_at).toISOString().slice(0, 10) : '—'}</td>
+    ${rows.length ? html`<table><thead><tr><th>Application</th><th>Status</th><th>Applied</th><th>Deadline</th><th>Submitted</th><th>Follow up</th><th>Snapshots</th></tr></thead><tbody>
+      ${rows.map((a) => html`<tr><td><a href="/w/${ws.id}/applications/${a.id}">${a.title}</a></td><td>${label('app_status', a.status)}</td><td>${a.applied_year ?? '—'}</td><td>${a.deadline_at ? new Date(a.deadline_at).toISOString().slice(0, 10) : '—'}</td>
         <td>${a.submitted_at ? new Date(a.submitted_at).toISOString().slice(0, 10) : '—'}</td><td>${a.follow_up_at ?? '—'}</td><td>${a.snaps}</td></tr>`)}
-    </tbody></table>` : empty('No applications yet', html`Open an opportunity and choose “Track an application”, or add one below.`)}
+    </tbody></table>` : empty('No applications yet', html`Open an opportunity and choose “Track an application” or “Already applied”, or add one below.`)}
     <p><a href="?archived=${showArchived ? '0' : '1'}">${showArchived ? 'Hide' : 'Show'} archived</a></p>
     ${can(ws, 'fundraiser') ? html`<form method="post" action="/w/${ws.id}/applications" class="card">${csrfField(req)}<h2 style="margin-top:0">Track something not in FundScout</h2>
       ${field('Name of the programme or investor', 'title', '', { required: true })}<button>Add</button></form>` : ''}`).toString());
@@ -64,7 +64,7 @@ appRouter.get('/w/:ws/applications/:id', ...W('viewer'), ah(async (req, res) => 
   const answers: { q: string; a: string }[] = a.answers ?? [];
   res.send(page(req, a.title, html`<p><a href="/w/${ws.id}/applications">← Applications</a></p>
     <h1>${a.title}</h1>
-    <p><strong>Status:</strong> ${label('app_status', a.status)}${a.opportunity_id ? html` · <a href="/w/${ws.id}/opportunities/${a.opportunity_id}">Current opportunity record</a>` : ''}</p>
+    <p><strong>Status:</strong> ${label('app_status', a.status)}${a.applied_year ? html` · <span class="tag applied-tag">Applied in ${a.applied_year}</span>` : ''}${a.opportunity_id ? html` · <a href="/w/${ws.id}/opportunities/${a.opportunity_id}">Current opportunity record</a>` : ''}</p>
     ${s?.snapshot_taken_at ? html`<details><summary>Opportunity details as saved when you started (version ${a.opportunity_version}, ${s.snapshot_taken_at.slice(0, 10)})</summary>
       <p>${leadBadge(s.lead_type)} ${s.is_demo ? html`<span class="tag demo">DEMO DATA — not real</span>` : ''}</p>
       <p>Funder: ${s.org_name ?? 'Not recorded'} · Deadline: ${deadlineLine(s)} · ${freshLine(s.last_checked_at, 14)}</p>

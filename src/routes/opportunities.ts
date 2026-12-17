@@ -14,6 +14,7 @@ import { STAGES, FUNDING_TYPES, SECTORS } from '../domain/options.js';
 import { compareDeck } from '../domain/deckGuidance.js';
 import { pagesOf } from '../lib/docs.js';
 import { storage } from '../lib/storage.js';
+import { appliedYears, currentYear, yearChoices, markApplied, undoApplied } from '../domain/applied.js';
 
 export const oppRouter = Router();
 const W = (min: 'viewer' | 'fundraiser' | 'owner') => [requireLogin, workspaceAccess(min)];
@@ -37,6 +38,8 @@ const stageText = (st: string[]) => st.length ? st.map((x) => LABELS.stage[x] ??
 const sectorText = (se: string[]) => !se.length ? 'Not stated' : se.includes('any') ? 'Any sector' : se.map((x) => (SECTORS as Record<string, string>)[x] ?? x).join(', ');
 const GEO: Record<string, string> = { IN: 'India', GLOBAL: 'Global' };
 const geoText = (o: any) => o.is_international ? 'International' : (o.geographies?.length ? o.geographies.map((g: string) => GEO[g] ?? g.replace(/^IN-/, '')).join(', ') : 'Not stated');
+/** Returns a same-site URL with one query parameter set (or removed when value is empty). */
+const setParam = (url: string, k: string, v: string) => { const u = new URL(url, 'http://x'); if (v) u.searchParams.set(k, v); else u.searchParams.delete(k); return u.pathname + u.search; };
 const isInvestorLead = (t: string) => ['rolling_confirmed', 'potential_investor'].includes(t);
 function availability(o: any) {
   if (o.lead_type === 'rolling_confirmed') return html`Takes pitches any time <span class="muted">(stated publicly)</span>`;
@@ -63,6 +66,23 @@ export const officialBtn = (o: any, cls = 'btn small') => {
     : html`<span class="nolink">${noLinkReason(o)}</span>`;
 };
 
+/** SQL: hides opportunities this workspace marked as applied in the given year. $1 must be the workspace id. */
+const notAppliedIn = (year: number) => `NOT EXISTS (SELECT 1 FROM applications ap WHERE ap.workspace_id=$1 AND ap.opportunity_id=o.id AND ap.applied_year=${Math.trunc(year)} AND ap.status <> 'archived')`;
+/** "Already applied" control: a year picker, or the applied tag with an undo button. */
+export function appliedControl(req: any, base: string, o: any, year: number | undefined, edit: boolean, back: string, big = false) {
+  const now = currentYear();
+  if (year) {
+    return html`<div class="applied ${year === now ? 'now' : 'past'}"><span class="tag applied-tag">${year === now ? `Applied in ${year}` : `You applied in ${year}`}</span>
+      ${edit ? html`<form method="post" action="${base}/opportunities/${o.id}/applied/undo" class="inline">${csrfField(req)}<input type="hidden" name="back" value="${back}"><button class="linklike">Undo</button></form>` : ''}
+      ${year !== now && edit ? html`<form method="post" action="${base}/opportunities/${o.id}/applied" class="inline">${csrfField(req)}<input type="hidden" name="back" value="${back}"><input type="hidden" name="year" value="${now}"><button class="linklike">Applied again in ${now}</button></form>` : ''}
+    </div>`;
+  }
+  if (!edit) return '';
+  return html`<form method="post" action="${base}/opportunities/${o.id}/applied" class="applied-form ${big ? 'big' : ''}">${csrfField(req)}<input type="hidden" name="back" value="${back}">
+    <label class="sr-only" for="ay-${o.id}">Year you applied</label><select id="ay-${o.id}" name="year">${yearChoices().map((y) => html`<option value="${y}">${y}</option>`)}</select>
+    <button class="secondary small">Already applied</button></form>`;
+}
+
 oppRouter.get('/w/:ws/opportunities', ...W('viewer'), ah(async (req, res) => {
   const ws = req.ws!;
   const tab = TABS[String(req.query.tab)] ? String(req.query.tab) : 'all';
@@ -71,7 +91,7 @@ oppRouter.get('/w/:ws/opportunities', ...W('viewer'), ah(async (req, res) => {
     q: str(req.query.q, 200), stage: str(req.query.stage, 40), sector: str(req.query.sector, 40),
     status: str(req.query.status, 40), geo: str(req.query.geo, 20), minFit: num(String(req.query.min_fit ?? '')), elig: str(req.query.elig, 40),
     within: num(String(req.query.within ?? '')), verification: str(req.query.verification, 40), saved: req.query.saved === '1',
-    showDismissed: req.query.dismissed === '1', hideNotEligible: req.query.hide_ne === '1', sort: str(req.query.sort, 20) ?? 'relevance',
+    showDismissed: req.query.dismissed === '1', showApplied: req.query.applied === '1', hideNotEligible: req.query.hide_ne === '1', sort: str(req.query.sort, 20) ?? 'relevance',
   };
   const profile = await loadMatchProfile(ws.id);
   const params: unknown[] = [ws.id, TABS[tab].types];
@@ -88,6 +108,8 @@ oppRouter.get('/w/:ws/opportunities', ...W('viewer'), ah(async (req, res) => {
   if (f.geo === 'international') where.push(`o.is_international = true`);
   if (f.saved) where.push(`s.state = 'saved'`);
   if (!f.showDismissed) where.push(`coalesce(s.state,'') <> 'dismissed'`);
+  const year = currentYear();
+  if (!f.showApplied) where.push(notAppliedIn(year));
   const rows = await q<any>(`SELECT o.*, org.name AS org_name, org.website AS org_website, org.submission_route, s.state AS saved_state, coalesce(o.freshness_days, 14) AS fresh_days
     FROM opportunities o LEFT JOIN organizations org ON org.id=o.organization_id LEFT JOIN saved_items s ON s.workspace_id=$1 AND s.opportunity_id=o.id
     WHERE ${where.join(' AND ')} LIMIT 500`, params);
@@ -100,7 +122,7 @@ oppRouter.get('/w/:ws/opportunities', ...W('viewer'), ah(async (req, res) => {
     const cw = [VISIBLE, `o.lead_type = ANY($2)`];
     if (profile.prefs.geo_scope === 'india_only') cw.push(`o.is_international = false`);
     for (const r of await q<any>(`SELECT o.category, count(*)::int AS n FROM opportunities o LEFT JOIN saved_items s ON s.workspace_id=$1 AND s.opportunity_id=o.id
-      WHERE ${cw.join(' AND ')} AND coalesce(s.state,'') <> 'dismissed' GROUP BY 1`, cp)) {
+      WHERE ${cw.join(' AND ')} AND coalesce(s.state,'') <> 'dismissed' ${f.showApplied ? '' : `AND ${notAppliedIn(year)}`} GROUP BY 1`, cp)) {
       for (const [k, g] of Object.entries(TYPE_GROUPS)) if (g.cats.includes(r.category)) typeCounts[k] = (typeCounts[k] ?? 0) + r.n;
       typeCounts[''] = (typeCounts[''] ?? 0) + r.n;
     }
@@ -112,6 +134,12 @@ oppRouter.get('/w/:ws/opportunities', ...W('viewer'), ah(async (req, res) => {
   else if (f.sort === 'checked') items.sort((a, b) => new Date(b.o.last_checked_at ?? 0).getTime() - new Date(a.o.last_checked_at ?? 0).getTime());
   else if (f.sort === 'fit') items.sort((a, b) => b.m.fitExact - a.m.fitExact);
   else items.sort((a, b) => b.m.rankingScore - a.m.rankingScore);
+  const applied = await appliedYears(ws.id);
+  const appliedNow = (await q<any>(`SELECT count(DISTINCT ap.opportunity_id)::int AS n FROM applications ap JOIN opportunities o ON o.id=ap.opportunity_id
+    LEFT JOIN saved_items s ON s.workspace_id=$1 AND s.opportunity_id=o.id
+    WHERE ap.workspace_id=$1 AND ap.applied_year=$3 AND ap.status <> 'archived' AND ${VISIBLE} AND o.lead_type = ANY($2)`, [ws.id, TABS[tab].types, year]))[0]?.n ?? 0;
+  const edit = can(ws, 'fundraiser');
+  const back = req.originalUrl;
   const base = `/w/${ws.id}`;
   const link = (t: string, ty: string) => `${base}/opportunities?tab=${t}${ty ? `&type=${ty}` : ''}`;
   const demoCount = items.filter((i) => i.o.is_demo).length;
@@ -152,7 +180,7 @@ oppRouter.get('/w/:ws/opportunities', ...W('viewer'), ah(async (req, res) => {
       </div></details>
     </form>
     ${comp.pct < 70 && can(ws, 'fundraiser') ? setupPrompt(base, comp) : ''}
-    <p class="summary" role="status"><strong>${items.length}</strong> result${items.length === 1 ? '' : 's'}${tab !== 'historical' ? html` · ${okCount} look eligible` : ''}${soon ? html` · ${soon} closing within 30 days` : ''}${demoCount ? html` · <span class="tag demo">${demoCount} synthetic demo</span>` : ''}</p>
+    <p class="summary" role="status"><strong>${items.length}</strong> result${items.length === 1 ? '' : 's'}${tab !== 'historical' ? html` · ${okCount} look eligible` : ''}${soon ? html` · ${soon} closing within 30 days` : ''}${demoCount ? html` · <span class="tag demo">${demoCount} synthetic demo</span>` : ''}${appliedNow ? html` · ${f.showApplied ? html`including ${appliedNow} you applied to in ${year} · <a href="${setParam(back, 'applied', '')}">Hide them</a>` : html`${appliedNow} already applied in ${year} hidden · <a href="${setParam(back, 'applied', '1')}">Show</a>`}` : ''}</p>
     ${items.length ? html`<div class="results">${items.map(({ o, m }) => {
       const hist = o.lead_type === 'historical';
       const blocker = m.criteria.find((c) => c.result === 'not_met');
@@ -170,11 +198,12 @@ oppRouter.get('/w/:ws/opportunities', ...W('viewer'), ah(async (req, res) => {
           </dl>
           <p class="src">${freshLine(o.last_checked_at, o.fresh_days)} · ${label('verification', o.verification)}</p>
         </div>
-        ${hist ? html`<div class="opp-side"><p class="muted">Past funding lead. No fit or eligibility shown.</p><div class="side-links">${officialBtn(o)}<a class="btn secondary small" href="${base}/opportunities/${o.id}">Details</a></div></div>` : html`<div class="opp-side">
+        ${hist ? html`<div class="opp-side"><p class="muted">Past funding lead. No fit or eligibility shown.</p><div class="side-links">${officialBtn(o)}<a class="btn secondary small" href="${base}/opportunities/${o.id}">Details</a></div>${appliedControl(req, base, o, applied.get(o.id), edit, back)}</div>` : html`<div class="opp-side">
           ${fitScore(m.fit)}
           ${eligBadge(m.eligibility)}
           ${blocker ? html`<p class="why">${blocker.explanation}</p>` : ''}
           <div class="side-links">${officialBtn(o)}<a class="btn secondary small" href="${base}/opportunities/${o.id}">Details</a></div>
+          ${appliedControl(req, base, o, applied.get(o.id), edit, back)}
         </div>`}
       </article>`;
     })}</div>`
@@ -204,6 +233,7 @@ oppRouter.get('/w/:ws/opportunities/:id', ...W('viewer'), ah(async (req, res) =>
   const tab = hist ? 'historical' : isInvestorLead(o.lead_type) ? 'investors' : 'current';
   const group = Object.entries(TYPE_GROUPS).find(([, g]) => g.cats.includes(o.category));
   const official = officialLink(o);
+  const appliedYear = (await appliedYears(ws.id, [o.id])).get(o.id);
   await q(`UPDATE saved_items SET seen_version=$3 WHERE workspace_id=$1 AND opportunity_id=$2`, [ws.id, o.id, o.version]);
 
   res.send(page(req, o.name, html`
@@ -237,7 +267,7 @@ oppRouter.get('/w/:ws/opportunities/:id', ...W('viewer'), ah(async (req, res) =>
 
     ${!hist ? html`<section class="card"><h2>${eligBadge(m.eligibility)}</h2><p>${m.eligibilityReason}</p>
       ${m.criteria.length ? html`<table><thead><tr><th>Requirement</th><th>Source says</th><th>Your profile</th><th>Result</th><th>Evidence</th></tr></thead><tbody>
-        ${m.criteria.map((c) => html`<tr><td>${c.label}${c.hard ? '' : html` <span class="muted">(preference)</span>`}</td><td>${c.requirement}${c.source_wording ? html`<br><span class="muted">“${c.source_wording}”</span>` : ''}</td>
+        ${m.criteria.map((c) => html`<tr><td>${c.label}${c.hard ? '' : html` <span class="muted">(preference)</span>`}</td><td>${c.operator === 'manual' ? html`<span class="muted">Check yourself:</span>` : c.requirement}${c.source_wording ? html`<br><span class="muted">“${c.source_wording}”</span>` : ''}</td>
           <td>${c.profileValue}</td><td>${resultBadge(c.result)}<br><span class="help">${c.explanation}</span></td><td>${c.evidence_url ? extLink(c.evidence_url, 'source') : 'No link recorded'}</td></tr>`)}
       </tbody></table>` : html`<p class="muted">No eligibility rules are recorded for this record yet. Read the official guidelines before applying.</p>`}
       ${m.criteria.some((c) => c.result === 'unknown') ? html`<p><a href="${base}/profile">Add missing details to your profile</a> to resolve unknown checks.</p>` : ''}
@@ -280,6 +310,7 @@ oppRouter.get('/w/:ws/opportunities/:id', ...W('viewer'), ah(async (req, res) =>
     <aside class="detail-side" aria-label="Your match and actions">
       ${official ? html`<a class="btn big" href="${official}" target="_blank" rel="noopener noreferrer nofollow">Visit official site ↗</a><p class="muted small">Opens ${new URL(official).hostname} in a new tab.</p>` : html`<p class="nolink">${noLinkReason(o)}</p>`}
       ${!hist ? html`<div class="side-score">${fitScore(m.fit)}<div>${eligBadge(m.eligibility)}</div></div>` : ''}
+      ${appliedYear || edit ? html`<div class="side-applied"><p class="help">${appliedYear ? (appliedYear === currentYear() ? 'Hidden from your recommendations for the rest of this year.' : 'It will be recommended again this year. Check whether repeat applications are allowed.') : 'Applied before? Mark it so FundScout stops recommending it for that year.'}</p>${appliedControl(req, base, o, appliedYear, edit, `${base}/opportunities/${o.id}`, true)}</div>` : ''}
       ${edit ? html`<div class="side-actions">
         <form method="post" action="${base}/opportunities/${o.id}/save">${csrfField(req)}<input type="hidden" name="state" value="${saved?.state === 'saved' ? 'unsave' : 'saved'}"><button>${saved?.state === 'saved' ? 'Remove from saved' : 'Save'}</button></form>
         ${!hist ? html`<form method="post" action="${base}/applications">${csrfField(req)}<input type="hidden" name="opportunity_id" value="${o.id}"><button class="secondary">Track an application</button></form>` : ''}
@@ -325,4 +356,30 @@ oppRouter.post('/w/:ws/opportunities/:id/working-copy', ...W('fundraiser'), ah(a
   });
   flash(req, 'success', 'Working copy created. Upload your revised deck as a new version here; the master deck is unchanged.');
   res.redirect(`/w/${ws.id}/documents/${docId}`);
+}));
+
+const safeBack = (ws: string, v: unknown, fallback: string) => typeof v === 'string' && v.startsWith(`/w/${ws}/`) && !v.startsWith('//') && !/[\r\n\\]/.test(v) ? v : fallback;
+
+oppRouter.post('/w/:ws/opportunities/:id/applied', ...W('fundraiser'), ah(async (req, res) => {
+  const ws = req.ws!;
+  if (!uuidOk(P(req).id)) throw new HttpError(404, 'Not found');
+  const o = await getVisibleOpportunity(ws.id, P(req).id);
+  if (!o) throw new HttpError(404, 'Not found');
+  const year = Number(req.body.year);
+  if (!yearChoices().includes(year)) throw new HttpError(400, 'Pick a year from the list.');
+  await markApplied(ws.id, req.user!.id, o, year, req.ip);
+  flash(req, 'success', year === currentYear()
+    ? `Marked as applied in ${year}. It is hidden from your recommendations for the rest of ${year} and listed in Track applications.`
+    : `Marked as applied in ${year}. It stays in your recommendations for ${currentYear()}, labelled “You applied in ${year}”.`);
+  res.redirect(safeBack(ws.id, req.body.back, `/w/${ws.id}/opportunities/${o.id}`));
+}));
+
+oppRouter.post('/w/:ws/opportunities/:id/applied/undo', ...W('fundraiser'), ah(async (req, res) => {
+  const ws = req.ws!;
+  if (!uuidOk(P(req).id)) throw new HttpError(404, 'Not found');
+  const o = await getVisibleOpportunity(ws.id, P(req).id);
+  if (!o) throw new HttpError(404, 'Not found');
+  await undoApplied(ws.id, req.user!.id, o.id, req.ip);
+  flash(req, 'success', 'Undone. It is back in your recommendations.');
+  res.redirect(safeBack(ws.id, req.body.back, `/w/${ws.id}/opportunities/${o.id}`));
 }));

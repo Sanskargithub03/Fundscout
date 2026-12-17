@@ -1,4 +1,5 @@
 import { q, one, pool } from './db.js';
+import { currentYear } from './domain/applied.js';
 import { runSource } from './connectors/index.js';
 import { notify, loadMatchProfile, criteriaFor, toMatchOpp } from './domain/repo.js';
 import { computeMatch, SCORING_VERSION } from './domain/matching.js';
@@ -55,7 +56,8 @@ const handlers: Record<string, (p: any) => Promise<void>> = {
     for (const w of wss) {
       const profile = await loadMatchProfile(w.id);
       const opps = await q<any>(`SELECT o.* FROM opportunities o WHERE ((o.review_state='published' AND o.owner_workspace_id IS NULL) OR o.owner_workspace_id=$1) AND o.duplicate_of IS NULL
-        AND o.lead_type <> 'historical' AND o.status NOT IN ('closed','stale') AND ($2 = 'india_plus_international' OR o.is_international=false)`, [w.id, profile.prefs.geo_scope]);
+        AND o.lead_type <> 'historical' AND o.status NOT IN ('closed','stale') AND ($2 = 'india_plus_international' OR o.is_international=false)
+        AND NOT EXISTS (SELECT 1 FROM applications ap WHERE ap.workspace_id=$1 AND ap.opportunity_id=o.id AND ap.applied_year=$3 AND ap.status <> 'archived')`, [w.id, profile.prefs.geo_scope, currentYear()]);
       const crit = await criteriaFor(opps.map((o) => o.id));
       for (const o of opps) {
         const m = computeMatch(profile, toMatchOpp(o, crit[o.id] ?? []));
