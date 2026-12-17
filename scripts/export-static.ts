@@ -72,7 +72,7 @@ function rewrite(p: Page, known: Set<string>) {
   let b = p.body;
   // keep element ids unique across stitched pages
   b = b.replace(/\b(id|for|aria-describedby|aria-labelledby)="([^"]+)"/g, (_m, a, v) => `${a}="${p.id}--${v}"`);
-  b = b.replace(/href="#([^"]+)"/g, (_m, v) => `href="#${p.id}--${v}"`);
+  b = b.replace(/href="#([^"]+)"/g, (_m, v) => (known.has(v) ? `href="#${v}"` : `href="#${p.id}--${v}"`));
   b = b.replace(/href="(\/[^"]*)"/g, (_m, u) => {
     const id = idFor(u.replace(/&amp;/g, '&'));
     return known.has(id) ? `href="#${id}"` : 'href="#p-not-in-demo"';
