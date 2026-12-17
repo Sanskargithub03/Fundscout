@@ -29,13 +29,14 @@ profileRouter.get('/w/:ws/profile', ...W('viewer'), ah(async (req, res) => {
   const fs = p.field_status ?? {};
   res.send(page(req, 'Startup profile', html`
     <h1>Startup profile</h1>
+    ${editable ? html`<p><a class="btn secondary" href="/w/${ws.id}/setup?step=1">Use the guided setup instead</a></p>` : ''}
     <p>This profile is private to your workspace. It is used to rank opportunities and check eligibility rules. Leave anything you are unsure about as “Unknown”.</p>
     <section class="card"><h2>Master pitch deck</h2>
       ${deck ? html`<p>Current master deck: <strong>${deck.filename}</strong> (version ${deck.version}, uploaded ${new Date(deck.created_at).toISOString().slice(0, 10)}). <a href="/w/${ws.id}/documents/${deck.id}">View versions</a></p>` : html`<p>Upload your master deck to pre-fill this profile. You will review every suggested value before anything is saved.</p>`}
       ${pendingEx ? html`<p class="callout">Suggestions from your deck are waiting for review. <a href="/w/${ws.id}/profile/extractions/${pendingEx.id}">Review suggestions</a></p>` : ''}
       ${editable ? html`<form method="post" action="/w/${ws.id}/profile/deck" enctype="multipart/form-data">
         <input type="hidden" name="_csrf" value="${req.csrfToken}">
-        <div class="field"><label for="deck">Pitch deck (PDF or PPTX)</label><input id="deck" type="file" name="file" accept=".pdf,.pptx" required></div>
+        <div class="field" id="f-deck"><label for="deck">Pitch deck (PDF or PPTX)</label><input id="deck" type="file" name="file" accept=".pdf,.pptx" required></div>
         <label><input type="checkbox" name="consent" value="1" required> I agree to FundScout reading this deck to suggest profile details. ${aiEnabled() ? 'Text (with emails and phone numbers removed) will be sent to the configured AI provider under no-training settings.' : 'Processing happens on FundScout’s own server; nothing is sent to an external AI service.'} The deck stays private to this workspace and is never used to train AI models.</label>
         <p><button>Upload and suggest details</button></p></form>` : ''}
     </section>

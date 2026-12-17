@@ -2,6 +2,10 @@ import { money } from './format.js';
 
 export const SCORING_VERSION = 'fit-v1';
 
+/** Older and newer ISO codes for the same Indian states are treated as one. */
+const GEO_ALIAS: Record<string, string> = { 'IN-TS': 'IN-TG', 'IN-CG': 'IN-CT', 'IN-UK': 'IN-UT', 'IN-OD': 'IN-OR', 'IN-DN': 'IN-DH', 'IN-DD': 'IN-DH' };
+const normGeo = (g: string) => { const u = g.trim().toUpperCase(); return GEO_ALIAS[u] ?? u; };
+
 export const DEFAULT_WEIGHTS = { sector: 25, stage: 15, geography: 15, funding: 20, theme: 10, timing: 15 };
 export type Weights = typeof DEFAULT_WEIGHTS;
 
@@ -104,8 +108,8 @@ export function computeMatch(p: MatchProfile, o: MatchOpportunity, now = new Dat
   }
   // Geography
   {
-    const og = o.geographies.map((g) => g.toUpperCase());
-    const mine = [p.country_of_incorporation, ...p.operating_geographies].filter(Boolean).map((g) => g!.toUpperCase());
+    const og = o.geographies.map(normGeo);
+    const mine = [p.country_of_incorporation, ...p.operating_geographies].filter(Boolean).map((g) => normGeo(g!));
     if (!og.length) add('geography', 'Geography', null, 'The source does not state geographic coverage.');
     else if (!mine.length) add('geography', 'Geography', null, 'Your profile has no country or operating geography.');
     else if (og.includes('GLOBAL')) add('geography', 'Geography', 0.8, 'Open internationally per the source.');

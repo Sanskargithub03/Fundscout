@@ -12,6 +12,7 @@ import { page } from './views/layout.js';
 import { authRouter } from './routes/auth.js';
 import { wsRouter } from './routes/workspace.js';
 import { profileRouter } from './routes/profile.js';
+import { setupRouter } from './routes/setup.js';
 import { oppRouter } from './routes/opportunities.js';
 import { docRouter } from './routes/documents.js';
 import { appRouter } from './routes/applications.js';
@@ -98,6 +99,7 @@ export function createApp() {
   app.use(authRouter);
   app.use(wsRouter);
   app.use(profileRouter);
+  app.use(setupRouter);
   app.use(oppRouter);
   app.use(docRouter);
   app.use(appRouter);

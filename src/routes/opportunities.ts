@@ -1,3 +1,5 @@
+import { profileCompleteness } from '../domain/completeness.js';
+import { setupPrompt } from './workspace.js';
 import { Router } from 'express';
 import { q, one, tx } from '../db.js';
 import { ah, flash, str, num, HttpError, uuidOk, P } from '../lib/http.js';
@@ -96,6 +98,7 @@ oppRouter.get('/w/:ws/opportunities', ...W('viewer'), ah(async (req, res) => {
   const base = `/w/${ws.id}`;
   const link = (t: string, ty: string) => `${base}/opportunities?tab=${t}${ty ? `&type=${ty}` : ''}`;
   const demoCount = items.filter((i) => i.o.is_demo).length;
+  const comp = await profileCompleteness(ws.id);
   const okCount = items.filter((i) => ['Eligible', 'Likely eligible'].includes(i.m.eligibility) && i.o.lead_type !== 'historical').length;
   const soon = items.filter((i) => i.o.deadline_at && ['confirmed', 'source_reported'].includes(i.o.deadline_basis) && new Date(i.o.deadline_at).getTime() - Date.now() < 30 * 864e5 && new Date(i.o.deadline_at).getTime() > Date.now()).length;
   const moreOpen = !!(f.stage || f.sector || f.status || f.geo || f.minFit || f.elig || f.within || f.verification || f.saved || f.showDismissed);
@@ -131,6 +134,7 @@ oppRouter.get('/w/:ws/opportunities', ...W('viewer'), ah(async (req, res) => {
         <div class="field"><a href="${link(tab, type)}">Clear all filters</a></div>
       </div></details>
     </form>
+    ${comp.pct < 70 && can(ws, 'fundraiser') ? setupPrompt(base, comp) : ''}
     <p class="summary" role="status"><strong>${items.length}</strong> result${items.length === 1 ? '' : 's'}${tab !== 'historical' ? html` · ${okCount} look eligible` : ''}${soon ? html` · ${soon} closing within 30 days` : ''}${demoCount ? html` · <span class="tag demo">${demoCount} synthetic demo</span>` : ''}</p>
     ${items.length ? html`<div class="results">${items.map(({ o, m }) => {
       const hist = o.lead_type === 'historical';

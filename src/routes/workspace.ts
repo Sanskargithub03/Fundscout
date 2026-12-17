@@ -1,3 +1,4 @@
+import { profileCompleteness } from '../domain/completeness.js';
 import { Router } from 'express';
 import { q, one, tx } from '../db.js';
 import { ah, flash, str, HttpError, uuidOk, P } from '../lib/http.js';
@@ -37,9 +38,16 @@ wsRouter.post('/workspaces', requireLogin, ah(async (req, res) => {
     await audit({ actor: req.user!.id, workspace: w!.id, action: 'workspace.create', objectType: 'workspace', objectId: w!.id, ip: req.ip }, c);
     return w!.id;
   });
-  flash(req, 'success', 'Workspace created. Start with your startup profile — or upload your pitch deck to fill it faster.');
-  res.redirect(`/w/${id}/profile`);
+  flash(req, 'success', 'Workspace created. A few quick questions and we will show the funding that fits you.');
+  res.redirect(`/w/${id}/setup?step=1`);
 }));
+
+export function setupPrompt(base: string, comp: { pct: number; missing: { label: string }[]; nextStep: number | null }) {
+  return html`<div class="setup-prompt"><div><strong>Your profile is ${comp.pct}% complete.</strong>
+    <span class="muted">Add ${comp.missing.slice(0, 3).map((m) => m.label.toLowerCase()).join(', ')}${comp.missing.length > 3 ? ' and more' : ''} for better matches and eligibility checks.</span>
+    <div class="meter" aria-hidden="true"><span style="width:${comp.pct}%"></span></div></div>
+    <a class="btn" href="${base}/setup?step=${comp.nextStep ?? 1}">${comp.pct === 0 ? 'Start setup' : 'Continue setup'}</a></div>`;
+}
 
 // Dashboard
 wsRouter.get('/w/:ws', requireLogin, workspaceAccess('viewer'), ah(async (req, res) => {
@@ -55,11 +63,11 @@ wsRouter.get('/w/:ws', requireLogin, workspaceAccess('viewer'), ah(async (req, r
   const deadlines = await q<any>(`SELECT o.id, o.name, o.deadline_at, o.deadline_timezone, o.deadline_basis FROM saved_items s JOIN opportunities o ON o.id=s.opportunity_id
      WHERE s.workspace_id=$1 AND s.state='saved' AND o.deadline_at > now() AND o.deadline_basis IN ('confirmed','source_reported') ORDER BY o.deadline_at LIMIT 5`, [ws.id]);
   const apps = await q<any>(`SELECT id, title, status, updated_at, follow_up_at FROM applications WHERE workspace_id=$1 AND status <> 'archived' ORDER BY updated_at DESC LIMIT 5`, [ws.id]);
-  const profileGaps = [!profile.sector && 'sector', !profile.stage && 'stage', !profile.country_of_incorporation && 'country', !profile.prefs.funding_types.length && 'funding types', !profile.facts.revenue_annual && 'revenue'].filter(Boolean);
+  const comp = await profileCompleteness(ws.id);
   res.send(page(req, 'Dashboard', html`
     <h1>${ws.name}</h1>
     <div class="row"><a class="btn" href="${base}/opportunities">Find funding</a><a class="btn secondary" href="${base}/intake">Check a link or poster</a><a class="btn secondary" href="${base}/applications">Track applications</a><a class="btn secondary" href="${base}/profile">Manage profile</a></div>
-    ${profileGaps.length ? html`<div class="callout warn">Your profile is missing: ${profileGaps.join(', ')}. Matches and eligibility checks will show “Unknown” until you add them. <a href="${base}/profile">Complete profile</a></div>` : ''}
+    ${comp.pct < 100 ? setupPrompt(base, comp) : ''}
     <h2>Most relevant right now</h2>
     ${scored.length ? scored.map(({ o, m }) => html`<div class="card"><h3><a href="${base}/opportunities/${o.id}">${o.name}</a> ${demoBadge(o.is_demo)}</h3>
         <div class="meta">${leadBadge(o.lead_type)} ${fitBadge(m.fit)} ${eligBadge(m.eligibility)} <span>${o.org_name ?? ''}</span></div>
