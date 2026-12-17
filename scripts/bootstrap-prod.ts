@@ -44,4 +44,15 @@ async function main() {
   }
 }
 
-main().then(() => pool.end()).catch((e) => { console.error(e.message); process.exit(1); });
+/** Aggregate sign-up numbers only (no names or emails), printed on each start for the operator. */
+async function signupStats() {
+  const r = await one<any>(`SELECT count(*)::int AS total,
+      count(*) FILTER (WHERE platform_role='user')::int AS founders,
+      count(*) FILTER (WHERE created_at > now() - interval '24 hours')::int AS last24h,
+      max(created_at) FILTER (WHERE platform_role='user') AS latest
+    FROM users`);
+  const ws = await one<any>(`SELECT count(*)::int AS n FROM workspaces`);
+  console.log(`stats: ${r.total} accounts (${r.founders} founder accounts), ${r.last24h} created in last 24h, latest founder sign-up ${r.latest ? new Date(r.latest).toISOString() : 'none'}, ${ws.n} startup workspaces`);
+}
+
+main().then(signupStats).then(() => pool.end()).catch((e) => { console.error(e.message); process.exit(1); });
