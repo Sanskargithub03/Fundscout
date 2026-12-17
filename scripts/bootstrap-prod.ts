@@ -1,0 +1,46 @@
+/**
+ * First-start setup for a hosted (production) instance. Safe to run on every start:
+ *  1. Applies database migrations.
+ *  2. If the catalog is empty, loads the REAL researched catalog (no synthetic demo data): the starter schemes,
+ *     the user's source list as unverified drafts, and the verification batches done so far.
+ *  3. If ADMIN_EMAIL and ADMIN_PASSWORD are set and that account does not exist yet, creates it as platform admin.
+ *     The admin must set up two-factor sign-in on first login. The password is never logged.
+ */
+import { spawnSync } from 'node:child_process';
+import bcrypt from 'bcryptjs';
+import { pool, one, q } from '../src/db.js';
+import { migrate } from '../src/migrate.js';
+
+const STEPS: string[][] = [
+  ['scripts/seed-catalog.ts'],
+  ['scripts/import-sources.ts', 'data/startup-funding-sources-india-200.xlsx', 'user-list-2026-12-17'],
+  ['scripts/verify-batch-1.ts'],
+  ['scripts/verify-batch-2.ts'],
+  ['scripts/verify-batch-3.ts'],
+];
+
+async function main() {
+  await migrate(false);
+  const loaded = await one<any>(`SELECT count(*)::int AS n FROM catalog_imports`);
+  if (loaded.n === 0) {
+    console.log('bootstrap: empty catalog, loading the researched catalog');
+    for (const s of STEPS) {
+      const r = spawnSync(process.execPath, ['--import', 'tsx', ...s], { stdio: 'inherit', env: process.env });
+      if (r.status !== 0) throw new Error(`bootstrap step failed: ${s[0]}`);
+    }
+  } else console.log(`bootstrap: catalog already loaded (${loaded.n} source rows)`);
+
+  const email = (process.env.ADMIN_EMAIL ?? '').trim().toLowerCase();
+  const pw = process.env.ADMIN_PASSWORD ?? '';
+  if (email && pw) {
+    if (pw.length < 12) throw new Error('ADMIN_PASSWORD must be at least 12 characters.');
+    const ex = await one(`SELECT 1 FROM users WHERE email=$1`, [email]);
+    if (!ex) {
+      await q(`INSERT INTO users (email, display_name, password_hash, platform_role) VALUES ($1,$2,$3,'platform_admin')`,
+        [email, 'Platform admin', await bcrypt.hash(pw, 12)]);
+      console.log('bootstrap: admin account created (set up two-factor sign-in at first login)');
+    }
+  }
+}
+
+main().then(() => pool.end()).catch((e) => { console.error(e.message); process.exit(1); });

@@ -94,5 +94,6 @@ export function createApp() {
 if (import.meta.url === `file://${process.argv[1]}`) {
   migrate(false).then(() => {
     createApp().listen(config.port, () => console.log(`FundScout listening on ${config.baseUrl} (port ${config.port})`));
+    if (process.env.RUN_WORKER_IN_WEB === 'true') import('./worker.js').then((w) => w.runWorkerLoop());
   }).catch((e) => { console.error(e.message); process.exit(1); });
 }

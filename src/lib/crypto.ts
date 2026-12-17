@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
-import { config } from '../config.js';
+import { config, dataKey } from '../config.js';
 
-const key = Buffer.from(config.dataKeyHex, 'hex');
+const key = dataKey;
 
 /** AES-256-GCM. Output: 12-byte IV | 16-byte tag | ciphertext */
 export function encryptBuffer(plain: Buffer): Buffer {

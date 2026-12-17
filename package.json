@@ -15,7 +15,9 @@
     "verify:batch1": "tsx scripts/verify-batch-1.ts",
     "verify:batch2": "tsx scripts/verify-batch-2.ts",
     "verify:batch3": "tsx scripts/verify-batch-3.ts",
-    "export:static": "tsx scripts/export-static.ts"
+    "export:static": "tsx scripts/export-static.ts",
+    "bootstrap": "tsx scripts/bootstrap-prod.ts",
+    "start:render": "npm run bootstrap && npm start"
   },
   "keywords": [],
   "author": "",
@@ -59,6 +61,6 @@
   "type": "module",
   "private": true,
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   }
 }

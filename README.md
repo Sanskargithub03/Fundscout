@@ -106,3 +106,15 @@ Demo logins are `founder@`, `teammate@`, `advisor@`, `curator@` and `admin@demo.
 6. Whether **AI extraction** may be enabled, and with which provider and terms.
 
 See `docs/ARCHITECTURE.md` and `docs/PRIVACY.md`.
+
+## Deploy the full app on Render
+
+`render.yaml` is a Render Blueprint that creates the web app and a PostgreSQL database in Render's Singapore region.
+
+1. Sign up at render.com with GitHub and allow access to this repository.
+2. In the dashboard choose **New > Blueprint**, then pick this repository. Render reads `render.yaml`.
+3. When asked, enter `ADMIN_EMAIL` and `ADMIN_PASSWORD` (at least 12 characters). This becomes the first curator/admin login. You must set up two-factor sign-in the first time you log in.
+4. Click **Apply**. The first build takes a few minutes. On first start the app applies migrations and loads the researched catalog (no synthetic demo data). It also creates the admin account.
+5. Open the `onrender.com` address Render shows. Founders sign up at `/signup`.
+
+The Blueprint uses the free plan. On that plan the app sleeps when unused, uploaded files are lost on restart, and the free database is deleted after 30 days. `render.yaml` marks the lines to change for the paid setup, about USD 13 a month. Render generates the keys; never change `DATA_ENCRYPTION_KEY` after launch.

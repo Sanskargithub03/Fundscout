@@ -15,7 +15,7 @@ export const config = {
   isProd: process.env.NODE_ENV === 'production',
   isTest,
   port: Number(process.env.PORT ?? 3000),
-  baseUrl: process.env.APP_BASE_URL ?? 'http://localhost:3000',
+  baseUrl: process.env.APP_BASE_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:3000',
   databaseUrl: isTest ? req('TEST_DATABASE_URL', process.env.DATABASE_URL?.replace(/\/fundscout$/, '/fundscout_test')) : req('DATABASE_URL'),
   sessionSecret: req('SESSION_SECRET'),
   dataKeyHex: req('DATA_ENCRYPTION_KEY'),
@@ -33,6 +33,11 @@ export const config = {
   requireAdminMfa: (process.env.REQUIRE_ADMIN_MFA ?? 'true') !== 'false',
 };
 
-if (!/^[0-9a-f]{64}$/i.test(config.dataKeyHex)) {
-  throw new Error('DATA_ENCRYPTION_KEY must be 64 hex characters (32 bytes).');
-}
+/** 32-byte data key: 64 hex characters, or base64 of 32 bytes (the format hosting platforms such as Render generate). */
+export const dataKey: Buffer = (() => {
+  const v = config.dataKeyHex.trim();
+  if (/^[0-9a-f]{64}$/i.test(v)) return Buffer.from(v, 'hex');
+  const b = /^[A-Za-z0-9+/_-]{43}={0,1}$/.test(v) ? Buffer.from(v.replace(/-/g, '+').replace(/_/g, '/'), 'base64') : Buffer.alloc(0);
+  if (b.length === 32) return b;
+  throw new Error('DATA_ENCRYPTION_KEY must be 32 bytes: 64 hex characters or 44 base64 characters.');
+})();
