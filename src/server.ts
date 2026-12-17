@@ -17,6 +17,7 @@ import { docRouter } from './routes/documents.js';
 import { appRouter } from './routes/applications.js';
 import { intakeRouter } from './routes/intake.js';
 import { adminRouter } from './routes/admin.js';
+import { importsRouter } from './routes/imports.js';
 import { migrate } from './migrate.js';
 
 // Multipart routes verify CSRF after multer parses the body; every other multipart POST is rejected.
@@ -76,6 +77,7 @@ export function createApp() {
   app.use(appRouter);
   app.use(intakeRouter);
   app.use(adminRouter);
+  app.use(importsRouter);
 
   app.use((req, res) => res.status(404).send(page(req, 'Not found', html`<h1>Page not found</h1><p><a href="/">Go home</a></p>`).toString()));
   // Error handler: never echo request data or internal details back to the user or into logs.

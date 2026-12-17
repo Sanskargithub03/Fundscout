@@ -10,7 +10,9 @@
     "seed": "tsx scripts/seed.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "seed:catalog": "tsx scripts/seed-catalog.ts"
+    "seed:catalog": "tsx scripts/seed-catalog.ts",
+    "import:sources": "tsx scripts/import-sources.ts",
+    "verify:batch1": "tsx scripts/verify-batch-1.ts"
   },
   "keywords": [],
   "author": "",
@@ -19,6 +21,7 @@
     "bcryptjs": "^3.0.3",
     "connect-pg-simple": "^10.0.0",
     "dotenv": "^18.0.10",
+    "exceljs": "^4.4.0",
     "express": "^5.3.0",
     "express-session": "^1.19.0",
     "helmet": "^9.0.0",

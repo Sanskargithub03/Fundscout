@@ -17,7 +17,7 @@ const adminOnly = requireStaff('platform_admin');
 const ORG_CATS: [string, string][] = [
   ['government', 'Government department / ministry / agency'], ['public_fund', 'Government-backed fund / DFI / public financial institution'], ['research_industry_body', 'Standards, research or industry body'],
   ['incubator_accelerator', 'Incubator / accelerator / startup mission'], ['vc', 'VC firm'], ['micro_vc', 'Micro-VC / small investment firm'], ['angel_network', 'Angel network / investor group'],
-  ['bank_nbfc', 'Bank / NBFC / lender'], ['foundation', 'Foundation / philanthropy'], ['corporate', 'Corporate programme'], ['competition', 'Competition / prize organiser'], ['other', 'Other'],
+  ['bank_nbfc', 'Bank / NBFC / lender'], ['venture_debt', 'Venture debt fund'], ['family_office', 'Family office / group'], ['foundation', 'Foundation / philanthropy'], ['corporate', 'Corporate programme'], ['competition', 'Competition / prize organiser'], ['other', 'Other'],
 ];
 const safeUrl = (v: unknown) => { const s = str(v, 2000); if (!s) return null; try { return checkUrl(s).toString(); } catch { return null; } };
 
@@ -35,6 +35,7 @@ adminRouter.get('/admin', staff, ah(async (req, res) => {
       <div class="card"><h3><a href="/admin/opportunities">Opportunity records</a></h3><p>${opp.published} published · ${opp.needs_review} need review · ${opp.stale} stale · ${opp.demo} demo</p></div>
       <div class="card"><h3><a href="/admin/organizations">Organisations</a></h3><p>Funders and support organisations in the catalog.</p></div>
       <div class="card"><h3><a href="/admin/duplicates">Possible duplicates</a></h3></div>
+      <div class="card"><h3><a href="/admin/imports">Imported source lists</a></h3><p>Research leads from your lists, with verification status.</p></div>
       <div class="card"><h3>Background jobs</h3><p>${jobs.queued} queued · ${jobs.dead} failed permanently</p></div>
       ${req.user!.platform_role === 'platform_admin' ? html`<div class="card"><h3><a href="/admin/audit">Audit log</a></h3></div><div class="card"><h3><a href="/admin/users">Staff roles</a></h3></div>` : ''}
     </div>`).toString());
